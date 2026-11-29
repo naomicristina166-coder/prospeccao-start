@@ -7,7 +7,8 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: { persistSession: true, autoRefreshToken: true }
 });
 
-function collection(table) {
+function collection(name) {
+  const table = 'start_' + name;
   const cache = new Map();
   const doc = id => ({
     async set(data) {

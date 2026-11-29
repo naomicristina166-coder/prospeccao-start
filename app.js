@@ -328,7 +328,7 @@ $('installBtn').onclick = async () => {
   $('installBox').hidden = !$('installBox').hidden;
 };
 if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('installBtn').hidden = true;
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 /* ================= login ================= */
 let started = false;
