@@ -126,6 +126,8 @@ a.btn{text-decoration:none;display:inline-block}
 .stg{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:8px 10px;color:var(--muted);font-weight:600;cursor:pointer;white-space:nowrap}
 .stg b{font-variant-numeric:tabular-nums;margin-left:3px}.stg.on{color:var(--ink);border-bottom-color:var(--accent)}
 .btn.wa{background:#1FAF55}
+.optbox{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.brh{font-size:15px;margin:6px 0 0;color:var(--accent-text)}
 .login{max-width:380px;margin:12vh auto 0;display:flex;flex-direction:column;gap:14px}
 .logo{width:64px;height:64px;border-radius:16px}
 .install{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:14px;color:var(--muted)}
@@ -212,6 +214,8 @@ a.btn{text-decoration:none;display:inline-block}
         <li><b>Cada empresa ganha uma nota</b>, tipo nota de prova: 🔥 <b>Quente</b> precisa muito, chame primeiro · <b>Morna</b> talvez precise · <b>Fria</b> precisa pouco.</li>
         <li><b>Cada empresa fica num serviço</b> (Site, Catálogo, Aplicativo, Gestão ou Automação). Toque no serviço lá em cima pra ver só as empresas dele.</li>
         <li><b>WhatsApp</b> abre a conversa já com a mensagem pronta. Depois, <b>Montar proposta</b> gera a proposta do serviço (texto ou PDF) com o que está incluso, prazo e valor.</li>
+        <li><b>📝 Briefing</b>: na conversa, faça as perguntas e anote. Dá pra copiar as perguntas e mandar pra empresa responder.</li>
+        <li><b>A proposta sai com 2 opções</b>: Alugado (mensalidade) e Fixo (paga uma vez), com a recomendada em destaque. O cliente escolhe.</li>
         <li><b>Vá mudando a etapa</b>: A abordar → Abordada → Em conversa → Proposta enviada → Fechou. Ao marcar a proposta como enviada, o retorno fica marcado pra 3 dias depois.</li>
         <li><b>Quando fecha, vira cliente</b> (botão Virar cliente), e as abas Clientes e Finanças controlam quanto ela paga e quando.</li>
         
@@ -294,15 +298,32 @@ a.btn{text-decoration:none;display:inline-block}
     </div>
   </form>
 </div>
+<!-- BRIEFING -->
+<div class="sheet" id="brsheet" hidden>
+  <div class="panel" aria-label="Briefing">
+    <div class="row between"><h2 id="br_title">Briefing</h2><button type="button" class="btn ghost sm" data-close="brsheet">Fechar</button></div>
+    <div class="offer" id="br_svc"></div>
+    <p class="meta">Pergunte na conversa (ou mande as perguntas) e anote aqui. O que você anotar ajuda a montar a proposta e o projeto.</p>
+    <button class="btn ghost sm" type="button" id="br_copy">Copiar perguntas pra mandar pra empresa</button>
+    <div id="br_fields" style="display:flex;flex-direction:column;gap:12px"></div>
+    <div class="row"><button class="btn" type="button" id="br_save">Salvar briefing</button></div>
+  </div>
+</div>
 <!-- PROPOSTA -->
 <div class="sheet" id="prsheet" hidden>
   <form class="panel" id="prform" aria-label="Proposta" onsubmit="return false">
     <div class="row between"><h2 id="pr_title">Proposta</h2><button type="button" class="btn ghost sm" data-close="prsheet">Fechar</button></div>
     <div class="grid2">
       <div class="field"><label for="pr_service">Serviço</label><select id="pr_service"></select></div>
-      <div class="field"><label for="pr_model">Modelo</label><select id="pr_model"><option value="fixo">Fixo (paga uma vez)</option><option value="mensal">Mensalidade (alugado)</option></select></div>
-      <div class="field" id="pr_valueF"><label for="pr_value">Valor do projeto (R$)</label><input id="pr_value" type="number" min="0" step="0.01" inputmode="decimal" placeholder="em branco = a combinar"></div>
-      <div class="field" id="pr_monthlyF"><label for="pr_monthly">Manutenção por mês (R$, opcional)</label><input id="pr_monthly" type="number" min="0" step="0.01" inputmode="decimal"></div>
+      <div class="field"><label for="pr_rec">Opção recomendada</label><select id="pr_rec"><option value="mensal">⭐ Alugado (mensalidade)</option><option value="fixo">⭐ Fixo (paga uma vez)</option></select><small class="meta" id="pr_recWhy"></small></div>
+    </div>
+    <div class="optbox"><b>Opção 1 · Alugado</b>
+      <div class="grid2"><div class="field"><label for="pr_rentIn">Entrada (R$, opcional)</label><input id="pr_rentIn" type="number" min="0" step="0.01" inputmode="decimal"></div>
+      <div class="field"><label for="pr_rentMo">Mensalidade (R$)</label><input id="pr_rentMo" type="number" min="0" step="0.01" inputmode="decimal" placeholder="em branco = a combinar"></div></div></div>
+    <div class="optbox"><b>Opção 2 · Fixo</b>
+      <div class="grid2"><div class="field"><label for="pr_fixVal">Valor único (R$)</label><input id="pr_fixVal" type="number" min="0" step="0.01" inputmode="decimal" placeholder="em branco = a combinar"></div>
+      <div class="field"><label for="pr_fixMo">Hospedagem/manutenção por mês (R$, opcional)</label><input id="pr_fixMo" type="number" min="0" step="0.01" inputmode="decimal"></div></div></div>
+    <div class="grid2">
       <div class="field"><label for="pr_days">Prazo (dias úteis)</label><input id="pr_days" type="number" min="1" inputmode="numeric"></div>
       <div class="field"><label for="pr_valid">Validade (dias)</label><input id="pr_valid" type="number" min="1" inputmode="numeric"></div>
     </div>

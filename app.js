@@ -142,6 +142,7 @@ function card(l){
     </div>
     <div class="row">
       <button class="btn sm" data-prop="${esc(l.id)}">📄 ${l.proposal ? 'Ver proposta' : 'Montar proposta'}</button>
+      <button class="btn ghost sm" data-brief="${esc(l.id)}">📝 Briefing${briefCount(l) ? ' ✓' : ''}</button>
       <button class="btn ghost sm" data-edit="${esc(l.id)}">Ficha</button>
       ${l.stage === 'Fechou' && !CLIENTS.some(c => c.leadId === l.id) ? `<button class="btn ghost sm" data-toclient="${esc(l.id)}">Virar cliente</button>` : ''}
     </div>
@@ -200,36 +201,87 @@ $('delYes').onclick = async () => {
   try { await col.doc(editing.id).delete(); $('sheet').hidden = true; toast('Empresa excluída'); } catch { toast('Não consegui excluir.'); }
 };
 
-/* ================= proposta ================= */
+/* ================= briefing ================= */
+const BRIEF_BASE = [
+  ['logo', 'Tem logo e cores da marca? Quais?'],
+  ['oque', 'O que vende e pra quem (público)?'],
+  ['dif', 'Qual o diferencial? Por que comprar deles e não do concorrente?'],
+  ['refs', 'Sites, apps ou perfis que gosta (referências)'],
+  ['contatos', 'Contatos que vão aparecer (WhatsApp, Instagram, endereço, horário)'],
+  ['fotos', 'Tem fotos boas (produtos, espaço, equipe) ou precisa de fotos?'],
+  ['aprova', 'Quem aprova do lado deles e prazo ideal'],
+  ['verba', 'Prefere pagar de uma vez ou mensalidade? Quanto pensa em investir?'],
+];
+const BRIEF_SVC = {
+  site: [['paginas', 'Quais páginas (serviços, sobre, depoimentos, perguntas frequentes)?'], ['acao', 'Ação principal do site: chamar no WhatsApp, agendar ou pedir orçamento?'], ['dominio', 'Já tem domínio (www…)? Tem site antigo pra aproveitar algo?']],
+  catalogo: [['produtos', 'Lista de produtos: nome, preço, foto e categorias (onde estão?)'], ['variacoes', 'Variações (tamanho, sabor, cor), frete ou retirada, pedido mínimo'], ['qtd', 'Quantos produtos e de quanto em quanto tempo mudam os preços?']],
+  app: [['faz', 'O que o cliente faz no app: agendar, comprar, pontos, histórico?'], ['equipe', 'Quantos profissionais/unidades, horários e serviços?'], ['avisos', 'Precisa de pagamento no app? Que avisos quer mandar?']],
+  gestao: [['hoje', 'O que controla hoje e como (caderno, planilha)?'], ['usuarios', 'Quantos funcionários vão usar e o que cada um pode ver?'], ['relatorio', 'Que relatório o dono quer ver no fim do mês?']],
+  auto: [['perguntas', 'Quais as perguntas que mais recebem no WhatsApp?'], ['horario', 'Horário de atendimento humano'], ['fluxo', 'O que fazer quando o cliente quer falar com uma pessoa?']],
+};
+let briefLead = null;
+function openBrief(l){
+  briefLead = l; const k = svcOf(l), b = l.briefing || {};
+  $('br_title').textContent = 'Briefing · ' + l.name;
+  $('br_svc').textContent = SERVICES[k].icon + ' ' + SERVICES[k].long;
+  const q = ([key, label]) => `<div class="field"><label for="br_${key}">${esc(label)}</label><textarea id="br_${key}" data-bk="${key}" rows="2">${esc(b[key] || '')}</textarea></div>`;
+  $('br_fields').innerHTML = `<h3 class="brh">Sobre a empresa</h3>${BRIEF_BASE.map(q).join('')}<h3 class="brh">${esc(SERVICES[k].long)}</h3>${(BRIEF_SVC[k] || []).map(q).join('')}`;
+  $('brsheet').hidden = false;
+}
+$('br_save').onclick = async () => {
+  if (!briefLead) return;
+  const b = {}; $('br_fields').querySelectorAll('[data-bk]').forEach(x => { if (x.value.trim()) b[x.dataset.bk] = x.value.trim(); });
+  try { await col.doc(briefLead.id).update({ briefing: b, updated: Date.now() }); $('brsheet').hidden = true; toast('Briefing salvo ✓'); }
+  catch { toast('Não consegui salvar o briefing.'); }
+};
+$('br_copy').onclick = async () => {
+  if (!briefLead) return; const k = svcOf(briefLead);
+  const t = [`Oi! Pra eu montar a proposta do ${SERVICES[k].long.toLowerCase()} de vocês, me conta rapidinho:`, '', ...[...BRIEF_BASE, ...(BRIEF_SVC[k] || [])].map(([, l], i) => `${i + 1}. ${l}`)].join('\n');
+  try { await navigator.clipboard.writeText(t); toast('Perguntas copiadas pra mandar pra empresa'); } catch { toast('Não consegui copiar'); }
+};
+const briefCount = l => Object.keys(l.briefing || {}).length;
+
+/* ================= proposta: duas opções (alugado e fixo), com a recomendada em destaque ================= */
+function recommend(l){
+  const v = String((l.briefing || {}).verba || '').toLowerCase();
+  if (/uma vez|à vista|a vista|fixo|ser meu|ser nosso/.test(v)) return 'fixo';
+  if (/mensal|alug|parcel/.test(v)) return 'mensal';
+  if (svcOf(l) === 'catalogo') return 'mensal';
+  return l.size === 'Média' || l.size === 'Grande' ? 'fixo' : 'mensal';
+}
 function propDefaults(l){
   const k = svcOf(l), S = SERVICES[k], p = l.proposal || {};
-  return { service: p.service || k, model: p.model || (k === 'site' ? 'mensal' : 'fixo'), value: p.value ?? '', monthly: p.monthly ?? '', days: p.days || S.days, items: p.items || S.items.slice(), extra: p.extra || '', valid: p.valid || 15 };
+  return { service: p.service || k, rec: p.rec || recommend(l), rentIn: p.rentIn ?? '', rentMo: p.rentMo ?? '', fixVal: p.fixVal ?? '', fixMo: p.fixMo ?? '', days: p.days || S.days, items: p.items || S.items.slice(), extra: p.extra || '', valid: p.valid || 15 };
 }
 function openProp(l){
   propLead = l; const d = propDefaults(l);
   $('pr_title').textContent = 'Proposta · ' + l.name;
   $('pr_service').innerHTML = SVC_KEYS.map(k => `<option value="${k}">${SERVICES[k].icon} ${esc(SERVICES[k].long)}</option>`).join('');
-  $('pr_service').value = d.service; $('pr_model').value = d.model; $('pr_value').value = d.value; $('pr_monthly').value = d.monthly;
+  $('pr_service').value = d.service; $('pr_rec').value = d.rec;
+  $('pr_rentIn').value = d.rentIn; $('pr_rentMo').value = d.rentMo; $('pr_fixVal').value = d.fixVal; $('pr_fixMo').value = d.fixMo;
   $('pr_days').value = d.days; $('pr_extra').value = d.extra; $('pr_valid').value = d.valid;
+  $('pr_recWhy').textContent = 'Sugestão do app: ' + (recommend(l) === 'mensal' ? 'Alugado' : 'Fixo') + (briefCount(l) ? ' (pelo briefing)' : ' (pelo porte e pelo serviço)');
   propItems(d.items); syncProp(); $('prsheet').hidden = false;
 }
 function propItems(sel){
   const S = SERVICES[$('pr_service').value];
   $('pr_items').innerHTML = S.items.map((t, i) => `<label><input type="checkbox" data-pi="${i}"${!sel || sel.includes(t) ? ' checked' : ''}> <span>${esc(t)}</span></label>`).join('');
 }
+const num = id => $(id).value === '' ? '' : +$(id).value;
 function propData(){
   const S = SERVICES[$('pr_service').value];
-  return { service: $('pr_service').value, model: $('pr_model').value, value: $('pr_value').value === '' ? '' : +$('pr_value').value, monthly: $('pr_monthly').value === '' ? '' : +$('pr_monthly').value,
+  return { service: $('pr_service').value, rec: $('pr_rec').value, rentIn: num('pr_rentIn'), rentMo: num('pr_rentMo'), fixVal: num('pr_fixVal'), fixMo: num('pr_fixMo'),
     days: +$('pr_days').value || S.days, items: [...$('pr_items').querySelectorAll('[data-pi]')].filter(x => x.checked).map(x => S.items[+x.dataset.pi]),
     extra: $('pr_extra').value.trim(), valid: +$('pr_valid').value || 15 };
 }
-function priceText(p){
-  if (p.model === 'mensal') return p.monthly !== '' ? `${BRL(p.monthly)} por mês${p.value !== '' && p.value > 0 ? ` + ${BRL(p.value)} de implantação` : ''}, com atualizações e suporte incluídos` : 'a combinar';
-  return p.value !== '' ? `${BRL(p.value)} (pagamento único; o projeto fica de vocês)${p.monthly !== '' && p.monthly > 0 ? ` + ${BRL(p.monthly)}/mês de manutenção e hospedagem` : ''}` : 'a combinar';
-}
+function optRent(p){ return p.rentMo !== '' ? `${p.rentIn !== '' && p.rentIn > 0 ? `${BRL(p.rentIn)} de entrada + ` : ''}${BRL(p.rentMo)} por mês` : 'a combinar'; }
+function optFix(p){ return p.fixVal !== '' ? `${BRL(p.fixVal)} (pagamento único)${p.fixMo !== '' && p.fixMo > 0 ? ` + ${BRL(p.fixMo)}/mês de hospedagem e manutenção` : ''}` : 'a combinar'; }
+const RENT_PERKS = 'Atualizações, suporte, hospedagem e domínio incluídos. Sem fidelidade longa.';
+const FIX_PERKS = 'O projeto é de vocês. Atualizações e mudanças futuras são cobradas à parte.';
 function propText(l, p){
   const S = SERVICES[p.service], dores = why(l.signals || {});
   const extras = p.extra ? p.extra.split('\n').map(x => x.trim()).filter(Boolean) : [];
+  const star = k => p.rec === k ? ' ⭐ recomendada pra vocês' : '';
   return [
     `*Proposta Start · ${S.long}*`,
     `Para: ${l.name}${l.city ? ' (' + l.city + ')' : ''}`,
@@ -247,20 +299,20 @@ function propText(l, p){
     ...S.gains.map(x => '• ' + x),
     '',
     `*Prazo:* ${p.days} dias úteis após a aprovação e o envio do material (logo, fotos e textos)`,
-    `*Investimento:* ${priceText(p)}`,
-    `*Validade da proposta:* ${p.valid} dias`,
     '',
-    '*Próximos passos:* aprovar a proposta → assinatura do contrato → começamos o projeto.',
+    '*Investimento: escolha a opção que fica melhor pra vocês*',
+    `*Opção 1 · Alugado:* ${optRent(p)}${star('mensal')}`,
+    RENT_PERKS,
+    `*Opção 2 · Fixo:* ${optFix(p)}${star('fixo')}`,
+    FIX_PERKS,
+    '',
+    `*Validade da proposta:* ${p.valid} dias`,
+    '*Próximos passos:* escolher a opção → assinatura do contrato → começamos o projeto.',
     '',
     'Start · marketing e tecnologia para empresas',
   ].join('\n');
 }
-function syncProp(){
-  const p = propData();
-  $('pr_valueF').querySelector('label').textContent = p.model === 'mensal' ? 'Implantação (R$, opcional)' : 'Valor do projeto (R$)';
-  $('pr_monthlyF').querySelector('label').textContent = p.model === 'mensal' ? 'Mensalidade (R$)' : 'Manutenção por mês (R$, opcional)';
-  if (propLead) $('pr_preview').textContent = propText(propLead, p);
-}
+function syncProp(){ if (propLead) $('pr_preview').textContent = propText(propLead, propData()); }
 $('pr_service').addEventListener('input', () => { const S = SERVICES[$('pr_service').value]; $('pr_days').value = S.days; propItems(null); syncProp(); });
 $('prform').addEventListener('input', syncProp);
 async function saveProp(sent){
@@ -280,14 +332,17 @@ $('pr_pdf').onclick = () => {
   const l = propLead, p = propData(), S = SERVICES[p.service], dores = why(l.signals || {});
   const extras = p.extra ? p.extra.split('\n').map(x => x.trim()).filter(Boolean) : [];
   const li = a => a.map(x => `<li>${esc(x)}</li>`).join('');
+  const opt = (k, title, price, perks) => `<div class="opt${p.rec === k ? ' rec' : ''}">${p.rec === k ? '<div class="tag">Recomendada pra vocês</div>' : ''}<div class="ot">${title}</div><div class="op">${esc(price)}</div><div class="ok">${esc(perks)}</div></div>`;
   const w = window.open('', '_blank'); if (!w) { toast('Libere pop-ups pra gerar o PDF'); return; }
   w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Proposta Start · ${esc(l.name)}</title><style>
     @page{size:A4;margin:16mm}*{box-sizing:border-box}body{font:12pt/1.55 Arial,Helvetica,sans-serif;color:#151515;margin:0 auto;max-width:820px;padding:24px}@media print{body{padding:0}}
     header{background:#0A0A0A;color:#fff;padding:26px 30px;border-radius:14px}header .k{color:#FF4A4F;font-weight:700;letter-spacing:.08em;font-size:10pt;text-transform:uppercase}
     h1{margin:6px 0 2px;font-size:22pt}h2{font-size:13pt;margin:22px 0 6px;color:#E0141E}ul{margin:0;padding-left:20px}li{margin:3px 0}
-    .box{border:1px solid #ddd;border-radius:12px;padding:14px 18px;margin-top:18px}.price{font-size:15pt;font-weight:700}
+    .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}.opt{border:1px solid #ddd;border-radius:12px;padding:14px 16px;position:relative}
+    .opt.rec{border:2px solid #E0141E}.tag{position:absolute;top:-11px;left:14px;background:#E0141E;color:#fff;font-size:9pt;font-weight:700;border-radius:99px;padding:2px 10px}
+    .ot{font-weight:700;font-size:13pt}.op{font-size:14pt;font-weight:700;margin:6px 0}.ok{font-size:10.5pt;color:#555}
     footer{margin-top:26px;font-size:10pt;color:#666;border-top:1px solid #eee;padding-top:10px}.btn{position:fixed;right:16px;top:16px;background:#E0141E;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}
-    @media print{.btn{display:none}header{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+    @media print{.btn{display:none}header,.tag{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
   </style></head><body>
   <button class="btn" onclick="print()">Salvar em PDF</button>
   <header><div class="k">Start · marketing e tecnologia</div><h1>Proposta · ${esc(S.long)}</h1><div>Para <b>${esc(l.name)}</b>${l.city ? ' · ' + esc(l.city) : ''} · ${new Date().toLocaleDateString('pt-BR')}</div></header>
@@ -295,8 +350,10 @@ $('pr_pdf').onclick = () => {
   <h2>A solução</h2><p>Criar ${esc(S.pitch)}.</p>
   <h2>O que está incluso</h2><ul>${li([...p.items, ...extras])}</ul>
   <h2>Resultados esperados</h2><ul>${li(S.gains)}</ul>
-  <div class="box"><div><b>Prazo:</b> ${p.days} dias úteis após a aprovação e o envio do material (logo, fotos e textos).</div><div class="price">Investimento: ${esc(priceText(p))}</div><div>Validade da proposta: ${p.valid} dias.</div></div>
-  <h2>Próximos passos</h2><p>Aprovar a proposta → assinatura do contrato → começamos o projeto.</p>
+  <h2>Investimento: escolha a opção que fica melhor pra vocês</h2>
+  <div class="opts">${opt('mensal', 'Opção 1 · Alugado', optRent(p), RENT_PERKS)}${opt('fixo', 'Opção 2 · Fixo', optFix(p), FIX_PERKS)}</div>
+  <p><b>Prazo:</b> ${p.days} dias úteis após a aprovação e o envio do material (logo, fotos e textos). <b>Validade:</b> ${p.valid} dias.</p>
+  <h2>Próximos passos</h2><p>Escolher a opção → assinatura do contrato → começamos o projeto.</p>
   <footer>Start · marketing e tecnologia para empresas</footer>
   </body></html>`);
   w.document.close();
@@ -406,7 +463,7 @@ $('newPay').onclick = () => openPay(null);
 
 /* ================= cliques gerais ================= */
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-prop],[data-copy],[data-edit],[data-close],[data-toclient],[data-cedit],[data-paymonth],[data-extra],[data-pedit],[data-markpaid]'); if (!t) return;
+  const t = e.target.closest('[data-brief],[data-prop],[data-copy],[data-edit],[data-close],[data-toclient],[data-cedit],[data-paymonth],[data-extra],[data-pedit],[data-markpaid]'); if (!t) return;
   const d = t.dataset;
   if (d.copy) {
     const l = LEADS.find(x => x.id === d.copy); if (!l) return;
@@ -415,6 +472,7 @@ document.addEventListener('click', async e => {
   }
   if (d.edit) openForm(LEADS.find(x => x.id === d.edit));
   if (d.prop) openProp(LEADS.find(x => x.id === d.prop));
+  if (d.brief) openBrief(LEADS.find(x => x.id === d.brief));
   if (d.close) $(d.close).hidden = true;
   if (d.toclient) openClient(null, LEADS.find(x => x.id === d.toclient));
   if (d.cedit) openClient(CLIENTS.find(x => x.id === d.cedit));
@@ -428,8 +486,8 @@ document.addEventListener('change', async e => {
   const s = e.target.closest('[data-stage]'); if (!s) return;
   try { await col.doc(s.dataset.stage).update({ stage: s.value, updated: Date.now() }); toast('Etapa: ' + s.value); } catch { toast('Não consegui mudar a etapa.'); render(); }
 });
-['sheet','csheet','psheet','prsheet'].forEach(id => $(id).addEventListener('click', e => { if (e.target === $(id)) $(id).hidden = true; }));
-document.addEventListener('keydown', e => { if (e.key === 'Escape') ['sheet','csheet','psheet','prsheet'].forEach(id => $(id).hidden = true); });
+['sheet','csheet','psheet','prsheet','brsheet'].forEach(id => $(id).addEventListener('click', e => { if (e.target === $(id)) $(id).hidden = true; }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') ['sheet','csheet','psheet','prsheet','brsheet'].forEach(id => $(id).hidden = true); });
 
 /* ================= abas ================= */
 const TABS = ['prospeccao','clientes','financas','ajuda'];
