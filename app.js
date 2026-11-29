@@ -162,6 +162,10 @@ function openForm(l){
   $('f_ig').value = l?.ig || ''; $('f_wa').value = l?.wa || ''; $('f_site').value = l?.site || '';
   $('f_size').value = l?.size || ''; $('f_stage').value = l ? stageOf(l) : 'A abordar'; $('f_next').value = l?.next || '';
   $('f_service').value = l ? svcOf(l) : (SVC !== 'todos' ? SVC : 'site');
+  const idt = l?.identidade || {};
+  $('f_idLogo').value = idt.logo || ''; $('f_idCores').value = (idt.cores || []).join(', '); $('f_idFontes').value = idt.fontes || '';
+  $('f_idEstilo').value = idt.estilo || ''; $('f_idFotos').value = (idt.fotos || []).join('\n'); $('f_idOnde').value = idt.onde || '';
+  $('idbox').open = false; drawSwatches();
   $('f_why').value = l?.why || ''; $('f_praise').value = l?.praise || ''; $('f_notes').value = l?.notes || '';
   for (const [k] of SIGNALS) $('s_' + k).checked = !!(l?.signals || {})[k];
   $('delBtn').hidden = !l; $('delAsk').hidden = true;
@@ -171,8 +175,26 @@ function formData(){
   const signals = {}; for (const [k] of SIGNALS) if ($('s_' + k).checked) signals[k] = true;
   return { name: $('f_name').value.trim(), niche: $('f_niche').value.trim(), city: $('f_city').value.trim(), ig: $('f_ig').value.trim(),
     wa: $('f_wa').value.trim(), site: $('f_site').value.trim(), size: $('f_size').value, stage: $('f_stage').value, service: $('f_service').value,
-    next: $('f_next').value, why: $('f_why').value.trim(), praise: $('f_praise').value.trim(), notes: $('f_notes').value.trim(), signals };
+    next: $('f_next').value, why: $('f_why').value.trim(), praise: $('f_praise').value.trim(), notes: $('f_notes').value.trim(), signals,
+    identidade: idFromForm() };
 }
+/* identidade visual: logo, cores, fontes, estilo e fotos da marca, pra prévia sair com a cara do cliente */
+const HEX = /#[0-9a-f]{3}(?:[0-9a-f]{3})?\b/gi;
+function idFromForm(){
+  const old = editing?.identidade || {};
+  const cores = ($('f_idCores').value.match(HEX) || []).map(c => c.toUpperCase());
+  const fotos = $('f_idFotos').value.split(/\s+/).filter(u => /^https:\/\//.test(u));
+  const logo = $('f_idLogo').value.trim();
+  return { ...old, logo: /^https:\/\//.test(logo) ? logo : '', cores, fontes: $('f_idFontes').value.trim(), estilo: $('f_idEstilo').value.trim(), fotos, onde: $('f_idOnde').value.trim() };
+}
+function hasId(l){ const i = l.identidade || {}; return !!(i.logo || (i.cores || []).length); }
+function swatchHTML(cores){ return (cores || []).filter(c => /^#[0-9A-Fa-f]{3,6}$/.test(c)).map(c => `<span class="sw" title="${c}" style="background:${c}"></span>`).join(''); }
+function drawSwatches(){
+  const c = ($('f_idCores').value.match(HEX) || []);
+  $('idSw').innerHTML = swatchHTML(c);
+  $('idStatus').textContent = ($('f_idLogo').value.trim() || c.length) ? '✓ preenchida' : '· falta';
+}
+$('f_idCores').addEventListener('input', drawSwatches); $('f_idLogo').addEventListener('input', drawSwatches);
 function updateLive(){
   const d = formData(), n = score(d.signals), t = temp(n);
   const live = $('live'); live.innerHTML = '';
@@ -223,7 +245,11 @@ function renderPreviews(){
   const det = l => {
     const S = SERVICES[l._v], ig = String(l.ig || '').trim().replace(/^@/, '');
     const rows = [['Serviço', `${S.icon} ${S.long}`], ['Nicho', l.niche], ['Cidade', l.city], ['Porte', l.size], ['O que falta', l.why], ['Elogio', l.praise], ['Instagram', ig ? '@' + ig : ''], ['WhatsApp', l.wa], ['Site atual', l.site], ['Cores e logo', b(l).logo], ['O que vende', b(l).oque], ['Diferencial', b(l).dif], ['Referências', b(l).refs], ['Obs. pra prévia', pv(l).note]].filter(r => r[1]);
-    return `<div class="pvdet">${rows.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>`;
+    const i = l.identidade || {};
+    const idBox = hasId(l)
+      ? `<div class="pvid">${i.logo ? `<img src="${esc(i.logo)}" alt="Logo" loading="lazy" referrerpolicy="no-referrer">` : ''}<div class="swatches">${swatchHTML(i.cores)}</div><span>${esc([(i.cores || []).join(' '), i.fontes, i.estilo].filter(Boolean).join(' · '))}</span>${(i.fotos || []).length ? `<small>📷 ${i.fotos.length} foto(s) separada(s)${i.onde ? ' · de ' + esc(i.onde) : ''}</small>` : (i.onde ? `<small>De ${esc(i.onde)}</small>` : '')}</div>`
+      : `<div class="pvid miss">🎨 Ainda sem identidade visual. O Claude puxa do site e do Instagram antes de fazer a prévia.</div>`;
+    return idBox + `<div class="pvdet">${rows.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>`;
   };
   $('pvTodo').innerHTML = todo.length ? todo.map(l => `<article class="card">
       <div class="row between"><span class="name">${esc(l.name)}</span><span class="pill wait">⏳ Pra fazer</span></div>

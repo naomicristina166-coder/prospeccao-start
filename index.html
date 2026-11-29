@@ -127,6 +127,12 @@ a.btn{text-decoration:none;display:inline-block}
 .stg b{font-variant-numeric:tabular-nums;margin-left:3px}.stg.on{color:var(--ink);border-bottom-color:var(--accent)}
 .btn.wa{background:#1FAF55}
 .badge{display:inline-block;min-width:18px;background:var(--accent);color:#fff;border-radius:99px;font-size:11px;padding:1px 6px;margin-left:3px}
+.idbox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:4px 0 12px}.idbox summary{cursor:pointer;font-weight:600}
+.idbox .hint{font-size:12px;color:var(--muted);margin:6px 0 10px}
+.swatches{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.sw{width:26px;height:26px;border-radius:7px;border:1px solid rgba(255,255,255,.25)}
+.pvid{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:10px}
+.pvid img{width:44px;height:44px;object-fit:contain;border-radius:8px;background:#fff}.pvid small{color:var(--muted);flex-basis:100%}
+.pvid.miss{border-color:#a16207;background:rgba(161,98,7,.12);font-size:13px}
 .pvdet{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
 .pvdet div{display:flex;flex-direction:column;min-width:0}.pvdet span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.pvdet b{font-size:13px;font-weight:500;overflow-wrap:anywhere}
 .pvlink{font-size:13px;overflow-wrap:anywhere}.pvlink a{color:var(--accent-text)}
@@ -303,6 +309,17 @@ a.btn{text-decoration:none;display:inline-block}
       <div class="field"><label for="f_next">Data de retorno</label><input id="f_next" type="date"></div>
     </div>
     <div class="field"><label for="f_why">O que falta pra ela (aparece no cartão)</label><input id="f_why" placeholder="Ex.: Sem site; pedidos só pelo WhatsApp"></div>
+    <details class="idbox" id="idbox"><summary>🎨 Identidade visual da marca <span class="status" id="idStatus"></span></summary>
+      <p class="hint">O robô preenche sozinho quando acha (site e Instagram). Dá pra completar à mão.</p>
+      <div class="field"><label for="f_idLogo">Link do logo</label><input id="f_idLogo" inputmode="url" placeholder="https://…/logo.png"></div>
+      <div class="field"><label for="f_idCores">Cores (códigos)</label><input id="f_idCores" placeholder="#E11D48, #1F1F1F, #F5E6D3"><div class="swatches" id="idSw"></div></div>
+      <div class="grid2">
+        <div class="field"><label for="f_idFontes">Fontes / tipo de letra</label><input id="f_idFontes" placeholder="Ex.: Playfair (títulos) + Inter"></div>
+        <div class="field"><label for="f_idEstilo">Estilo da marca</label><input id="f_idEstilo" placeholder="Ex.: delicado, tons pastel, fotos claras"></div>
+      </div>
+      <div class="field"><label for="f_idFotos">Fotos boas pra usar (links)</label><textarea id="f_idFotos" rows="2" placeholder="Um link por linha (posts do Instagram, fotos do site…)"></textarea></div>
+      <div class="field"><label for="f_idOnde">De onde veio</label><input id="f_idOnde" placeholder="Ex.: site + Instagram"></div>
+    </details>
     <div class="field"><label for="f_praise">Algo pra elogiar (usa na mensagem)</label><input id="f_praise" placeholder="Ex.: os bolos de pote são lindos"></div>
     <div class="field"><label for="f_notes">Anotações</label><textarea id="f_notes" rows="3" placeholder="O que ela respondeu, valores falados…"></textarea></div>
     <div class="row">
