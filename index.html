@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Prospecção Start</title>
+<meta name="theme-color" content="#0A0A0A">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Start">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#0A0A0A; --surface:#151515; --ink:#F4F1F1; --muted:#A39C9C; --line:#2A2424;
+  --accent:#E0141E; --accent-ink:#FFFFFF; --accent-soft:#2A0C0E; --accent-text:#FF4A4F;
+  --hot:#FF4A4F; --hot-bg:#3A0D10; --warm:#F0A33C; --warm-bg:#33240F; --cold:#9AA9BD; --cold-bg:#1B1F26;
+  --ok:#5FCB8A; --ok-bg:#12261A;
+  --display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif; --body:"Inter",ui-sans-serif,system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg)}
+body{color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;
+  padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(60px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(26px,4vw,34px)}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-text);font-weight:600}
+.sub{color:var(--muted);max-width:62ch;margin:4px 0 0}
+button,select,input,textarea{font:inherit;color:inherit}
+.btn{border:0;border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:6px 12px;font-size:13px}
+.btn:disabled{opacity:.6}
+.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat b{font-family:var(--display);font-size:26px;display:block;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.filters input,.filters select{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0}
+.filters input{flex:1 1 220px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card.example{border-style:dashed}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.name{font-family:var(--display);font-size:18px;font-weight:700;min-width:0;overflow-wrap:anywhere}
+.meta{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.score{font-family:var(--display);font-weight:700;font-size:13px;border-radius:999px;padding:3px 10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.score.hot{background:var(--hot-bg);color:var(--hot)} .score.warm{background:var(--warm-bg);color:var(--warm)} .score.cold{background:var(--cold-bg);color:var(--cold)}
+.offer{font-size:13px;background:var(--accent-soft);color:var(--ink);border-radius:8px;padding:6px 10px}
+.offer b{color:var(--accent-text)}
+.gaps{display:flex;flex-wrap:wrap;gap:6px}
+.gap{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--muted)}
+.stage{font-size:13px;background:transparent;border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+.due{font-size:12px;color:var(--hot);font-weight:600}
+.contacts{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px}
+.contacts a{color:var(--accent-text);font-weight:600;text-decoration:none}
+.contacts .tel{user-select:all;font-variant-numeric:tabular-nums}
+.found{color:var(--ok);font-weight:600}
+.size{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border:1px solid var(--line);border-radius:6px;padding:0 6px;color:var(--ink)}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:22px;color:var(--muted)}
+.guide{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.guide ul{margin:10px 0 0;padding-left:18px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+.guide b{color:var(--ink)}
+.status{font-size:13px;color:var(--muted)}
+.sheet{position:fixed;inset:0;background:rgba(10,10,14,.55);display:flex;justify-content:flex-end;z-index:20}
+.panel{background:var(--bg);width:min(560px,100%);height:100%;overflow:auto;padding:max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) 18px;display:flex;flex-direction:column;gap:14px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field label{font-size:13px;font-weight:600}
+.field input,.field select,.field textarea{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.checks{display:flex;flex-direction:column;gap:7px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+.checks label{display:flex;gap:9px;align-items:flex-start;font-size:14px;cursor:pointer}
+.checks input{margin-top:3px;accent-color:var(--accent)}
+.live{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.msg{white-space:pre-wrap;font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;user-select:all}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:14px;z-index:30}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.view{display:flex;flex-direction:column;gap:18px}
+.money{font-variant-numeric:tabular-nums}
+.pill{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.wait{background:var(--warm-bg);color:var(--warm)} .pill.off{background:var(--cold-bg);color:var(--cold)}
+.secth{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.secth h2{font-size:20px}
+.bars{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.bar{display:grid;grid-template-columns:64px 1fr 110px;gap:10px;align-items:center;font-size:13px}
+.bar .track{height:12px;background:var(--bg);border-radius:6px;overflow:hidden;display:flex}
+.bar .f1{background:var(--accent)} .bar .f2{background:#FF8A8E} .bar .f3{background:var(--warm)}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.table{width:100%;border-collapse:collapse;font-size:14px}
+.tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.table th,.table td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.table th{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.table td.num{text-align:right;font-variant-numeric:tabular-nums}
+.login{max-width:380px;margin:12vh auto 0;display:flex;flex-direction:column;gap:14px}
+.logo{width:64px;height:64px;border-radius:16px}
+.install{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:14px;color:var(--muted)}
+.install b{color:var(--ink)}
+@media (max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}.bar{grid-template-columns:52px 1fr 90px}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<form class="login" id="loginView" hidden>
+  <img class="logo" src="/icons/icon-192.png" alt="">
+  <div><div class="eyebrow">Start · tecnologia para empresas</div><h1>Prospecção Start</h1></div>
+  <div class="field"><label for="l_email">E-mail</label><input id="l_email" type="email" autocomplete="username" required></div>
+  <div class="field"><label for="l_pass">Senha</label><input id="l_pass" type="password" autocomplete="current-password" required></div>
+  <button class="btn" type="submit" id="l_btn">Entrar</button>
+  <div class="status" id="l_status"></div>
+</form>
+
+<!-- APP -->
+<div class="wrap" id="appView" hidden>
+  <header class="top">
+    <div>
+      <div class="eyebrow">Start · tecnologia para empresas</div>
+      <h1>Prospecção Start</h1>
+    </div>
+    <div class="row">
+      <button class="btn ghost sm" id="installBtn" type="button">📲 Instalar no celular</button>
+      <button class="btn ghost sm" id="logoutBtn" type="button">Sair</button>
+    </div>
+  </header>
+  <div class="install" id="installBox" hidden>
+    <b>iPhone/iPad (Safari):</b> toque em Compartilhar e depois em <b>Adicionar à Tela de Início</b>.<br>
+    <b>Android (Chrome):</b> toque nos três pontinhos e em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.<br>
+    <b>Notebook (Chrome/Edge):</b> clique no ícone de instalar na barra de endereço.
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="Seções">
+    <button class="tab" role="tab" data-tab="prospeccao">Prospecção</button>
+    <button class="tab" role="tab" data-tab="clientes">Clientes</button>
+    <button class="tab" role="tab" data-tab="financas">Finanças</button>
+    <button class="tab" role="tab" data-tab="ajuda">Como funciona</button>
+  </nav>
+
+  <section class="view" id="v-prospeccao">
+    <div class="secth"><p class="sub">Toda manhã: empresas novas pra abordar.</p><button class="btn" id="newBtn">+ Nova empresa</button></div>
+    <section class="stats" id="stats" aria-label="Resumo"></section>
+    <section class="filters" aria-label="Filtros">
+      <input id="q" type="search" placeholder="Buscar empresa, nicho ou cidade" aria-label="Buscar">
+      <select id="fTemp" aria-label="Oportunidade"><option value="">Toda oportunidade</option><option value="hot">🔥 Quente</option><option value="warm">Morna</option><option value="cold">Fria</option></select>
+      <select id="fStage" aria-label="Etapa"></select>
+      <select id="fOffer" aria-label="Oferta"></select>
+      <select id="fSize" aria-label="Porte"><option value="">Todo porte</option><option>Pequena</option><option>Média</option><option>Grande</option></select>
+      <select id="fSort" aria-label="Ordenar"><option value="score">Maior nota</option><option value="due">Próximo contato</option><option value="new">Mais recentes</option></select>
+    </section>
+    <div class="status" id="status">Carregando…</div>
+    <section class="list" id="list"></section>
+  </section>
+
+  <section class="view" id="v-clientes" hidden>
+    <div class="secth"><p class="sub">Quem já fechou. Mensalidade (site ou app alugado) de um lado, projeto fixo do outro. No fixo, cada atualização ou serviço novo entra como serviço extra.</p><button class="btn" id="newClient">+ Novo cliente</button></div>
+    <section class="stats" id="cstats" aria-label="Resumo de clientes"></section>
+    <div class="secth"><h2>Mensalidade</h2><span class="meta">site alugado, app alugado e outros planos mensais</span></div>
+    <section class="list" id="clMensal"></section>
+    <div class="secth"><h2>Projeto fixo</h2><span class="meta">pagou uma vez; extras cobrados à parte</span></div>
+    <section class="list" id="clFixo"></section>
+  </section>
+
+  <section class="view" id="v-financas" hidden>
+    <div class="secth"><p class="sub">Tudo que entrou e o que falta receber, separado por mensalidade, projeto fixo e serviço extra.</p><button class="btn" id="newPay">+ Lançamento</button></div>
+    <section class="stats" id="fstats" aria-label="Resumo financeiro"></section>
+    <div class="secth"><h2>Últimos 6 meses</h2><div class="legend"><span><i style="background:var(--accent)"></i>Mensalidades</span><span><i style="background:#FF8A8E"></i>Projetos fixos</span><span><i style="background:var(--warm)"></i>Serviços extras</span></div></div>
+    <div class="bars" id="fbars"></div>
+    <div class="secth"><h2>Lançamentos</h2><select id="fMonth" aria-label="Mês" class="stage"></select></div>
+    <div class="tablewrap"><table class="table"><thead><tr><th>Data</th><th>Cliente</th><th>Tipo</th><th>Descrição</th><th class="num">Valor</th><th>Status</th><th></th></tr></thead><tbody id="ftable"></tbody></table></div>
+  </section>
+
+  <section class="view" id="v-ajuda" hidden>
+    <p class="sub">Como usar o sistema, explicado de um jeito simples.</p>
+    <div class="guide">
+      <h2 style="font-size:20px">📋 O sistema de prospecção</h2>
+      <p class="meta" style="font-size:15px">Pensa nele como uma <b>agenda de clientes que se preenche sozinha</b>.</p>
+      <ul>
+        <li><b>Toda manhã chegam empresas novas</b> que precisam de ajuda no digital: sem site, atendendo tudo pelo WhatsApp ou com site velho.</li>
+        <li><b>Cada empresa ganha uma nota</b>, tipo nota de prova: 🔥 <b>Quente</b> precisa muito, chame primeiro · <b>Morna</b> talvez precise · <b>Fria</b> precisa pouco.</li>
+        <li><b>O sistema já diz o que oferecer</b> (site, app, catálogo…) e <b>já escreve a mensagem</b>. É só tocar em Copiar mensagem e mandar.</li>
+        <li><b>Vá mudando a etapa</b> conforme a conversa anda: Encontrada → Abordada → Respondeu → Reunião → Fechou.</li>
+        <li><b>Quando fecha, vira cliente</b> (botão Virar cliente), e as abas Clientes e Finanças controlam quanto ela paga e quando.</li>
+        <li><b>Empresas de Brasília</b> têm o endereço na ficha, pra visitar pessoalmente.</li>
+      </ul>
+    </div>
+    <div class="guide" id="importBox" hidden>
+      <h2 style="font-size:20px">Importar dados do sistema antigo</h2>
+      <p class="meta" style="font-size:15px">Cole aqui o texto copiado no botão "Exportar dados" do sistema antigo.</p>
+      <div class="field"><textarea id="importText" rows="5" placeholder='{"leads":[...]}'></textarea></div>
+      <div class="row"><button class="btn" id="importBtn" type="button">Importar</button><span class="status" id="importStatus"></span></div>
+    </div>
+  </section>
+</div>
+
+<!-- FICHA CLIENTE -->
+<div class="sheet" id="csheet" hidden>
+  <form class="panel" id="cform" aria-label="Ficha do cliente">
+    <div class="row between"><h2 id="cTitle">Novo cliente</h2><button type="button" class="btn ghost sm" data-close="csheet">Fechar</button></div>
+    <div class="field"><label for="c_name">Empresa</label><input id="c_name" required></div>
+    <div class="grid2">
+      <div class="field"><label for="c_product">O que comprou</label><select id="c_product"><option>Site</option><option>Aplicativo</option><option>Catálogo online</option><option>Sistema de gestão</option><option>Automação</option><option>Outro</option></select></div>
+      <div class="field"><label for="c_model">Modelo</label><select id="c_model"><option value="mensal">Mensalidade (alugado)</option><option value="fixo">Fixo (paga uma vez)</option></select></div>
+      <div class="field" id="c_monthlyF"><label for="c_monthly">Valor da mensalidade (R$)</label><input id="c_monthly" type="number" min="0" step="0.01" inputmode="decimal"></div>
+      <div class="field" id="c_dueF"><label for="c_due">Dia do vencimento</label><input id="c_due" type="number" min="1" max="31" inputmode="numeric"></div>
+      <div class="field" id="c_fixedF" hidden><label for="c_fixed">Valor do projeto (R$)</label><input id="c_fixed" type="number" min="0" step="0.01" inputmode="decimal"></div>
+      <div class="field"><label for="c_start">Início</label><input id="c_start" type="date"></div>
+      <div class="field"><label for="c_status">Situação</label><select id="c_status"><option>Ativo</option><option>Pausado</option><option>Cancelado</option></select></div>
+      <div class="field"><label for="c_contact">Contato</label><input id="c_contact" placeholder="WhatsApp ou @"></div>
+    </div>
+    <label class="checks" id="c_paidW" hidden style="flex-direction:row"><input type="checkbox" id="c_paid"> <span>O valor do projeto já foi recebido</span></label>
+    <div class="field"><label for="c_notes">Anotações</label><textarea id="c_notes" rows="3" placeholder="O que foi entregue, combinados…"></textarea></div>
+    <div class="row"><button class="btn" type="submit">Salvar cliente</button><button class="btn ghost" type="button" id="cDel" hidden>Excluir</button><span class="status" id="cDelAsk" hidden>Excluir cliente? <button class="btn ghost sm" type="button" id="cDelYes">Sim, excluir</button></span></div>
+  </form>
+</div>
+
+<!-- LANÇAMENTO -->
+<div class="sheet" id="psheet" hidden>
+  <form class="panel" id="pform" aria-label="Lançamento">
+    <div class="row between"><h2 id="pTitle">Novo lançamento</h2><button type="button" class="btn ghost sm" data-close="psheet">Fechar</button></div>
+    <div class="field"><label for="p_client">Cliente</label><select id="p_client"></select></div>
+    <div class="grid2">
+      <div class="field"><label for="p_kind">Tipo</label><select id="p_kind"><option value="mensalidade">Mensalidade</option><option value="projeto">Projeto fixo</option><option value="extra">Serviço extra</option></select></div>
+      <div class="field"><label for="p_value">Valor (R$)</label><input id="p_value" type="number" min="0" step="0.01" inputmode="decimal" required></div>
+      <div class="field"><label for="p_date">Data</label><input id="p_date" type="date" required></div>
+      <div class="field"><label for="p_status">Situação</label><select id="p_status"><option value="pago">Recebido</option><option value="aberto">A receber</option></select></div>
+    </div>
+    <div class="field"><label for="p_desc">Descrição</label><input id="p_desc" placeholder="Ex.: Atualização do cardápio, nova página"></div>
+    <div class="row"><button class="btn" type="submit">Salvar lançamento</button><button class="btn ghost" type="button" id="pDel" hidden>Excluir</button><span class="status" id="pDelAsk" hidden>Excluir? <button class="btn ghost sm" type="button" id="pDelYes">Sim</button></span></div>
+  </form>
+</div>
+
+<!-- FICHA EMPRESA -->
+<div class="sheet" id="sheet" hidden>
+  <form class="panel" id="form" aria-label="Ficha da empresa">
+    <div class="row between"><h2 id="formTitle">Nova empresa</h2><button type="button" class="btn ghost sm" data-close="sheet">Fechar</button></div>
+    <div class="field"><label for="f_name">Nome da empresa</label><input id="f_name" required placeholder="Ex.: Doceria da Ana"></div>
+    <div class="grid2">
+      <div class="field"><label for="f_niche">Nicho</label><input id="f_niche" list="niches" placeholder="Ex.: doceria, clínica, loja de roupa"></div>
+      <div class="field"><label for="f_city">Cidade / UF</label><input id="f_city" placeholder="Ex.: Brasília/DF"></div>
+      <div class="field"><label for="f_ig">Instagram</label><input id="f_ig" placeholder="@perfil"></div>
+      <div class="field"><label for="f_wa">WhatsApp</label><input id="f_wa" placeholder="(61) 9…"></div>
+      <div class="field"><label for="f_site">Site (se tiver)</label><input id="f_site" placeholder="https://…"></div>
+      <div class="field"><label for="f_size">Porte</label><select id="f_size"><option value="">Não sei</option><option>Pequena</option><option>Média</option><option>Grande</option></select></div>
+      <div class="field"><label for="f_owner">Quem cuida</label><select id="f_owner"><option>Naomi</option><option>Start</option></select></div>
+    </div>
+    <datalist id="niches"><option>Clínica de estética</option><option>Salão de beleza</option><option>Barbearia</option><option>Doceria / confeitaria</option><option>Loja de roupas</option><option>Restaurante / delivery</option><option>Consultório / saúde</option><option>Academia / pilates</option><option>Advocacia / contabilidade</option><option>Pet shop</option><option>Imobiliária / corretor</option></datalist>
+    <div class="field"><label>O que você viu no digital dela</label><div class="checks" id="checks"></div></div>
+    <div class="live" id="live" aria-live="polite"></div>
+    <div class="grid2">
+      <div class="field"><label for="f_stage">Etapa</label><select id="f_stage"></select></div>
+      <div class="field"><label for="f_next">Próximo contato</label><input id="f_next" type="date"></div>
+    </div>
+    <div class="field"><label for="f_praise">Algo pra elogiar (usa na mensagem)</label><input id="f_praise" placeholder="Ex.: os bolos de pote são lindos"></div>
+    <div class="field"><label for="f_notes">Anotações</label><textarea id="f_notes" rows="3" placeholder="O que ela respondeu, valores falados…"></textarea></div>
+    <div class="row">
+      <button class="btn" type="submit" id="saveBtn">Salvar</button>
+      <button class="btn ghost" type="button" id="delBtn" hidden>Excluir</button>
+      <span class="status" id="delAsk" hidden>Excluir mesmo? <button class="btn ghost sm" type="button" id="delYes">Sim, excluir</button></span>
+    </div>
+  </form>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>
