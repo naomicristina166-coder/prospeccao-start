@@ -13,3 +13,19 @@ begin
 end $$;
 revoke all on function public.start_set_identity(text, text, jsonb) from public;
 grant execute on function public.start_set_identity(text, text, jsonb) to anon, authenticated;
+
+-- Empresas que ainda não têm identidade visual (prévias pedidas primeiro), pro robô completar.
+create or replace function public.start_leads_sem_identidade(p_key text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.start_check_key(p_key) then raise exception 'chave inválida'; end if;
+  return coalesce((select jsonb_agg(x) from (
+    select jsonb_build_object('id', id, 'name', data->>'name', 'city', data->>'city', 'ig', data->>'ig', 'site', data->>'site', 'src', data->>'src', 'previa', data->'preview'->>'status') as x
+      from public.start_leads
+     where coalesce(data->'identidade'->>'checadoEm', '') = ''
+       and coalesce(data->>'stage', '') not in ('Fechou', 'Não agora')
+     order by (data->'preview'->>'status' = 'pedida') desc nulls last, updated_at desc
+     limit 8) t), '[]'::jsonb);
+end $$;
+revoke all on function public.start_leads_sem_identidade(text) from public;
+grant execute on function public.start_leads_sem_identidade(text) to anon, authenticated;
