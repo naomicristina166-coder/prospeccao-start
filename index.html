@@ -91,7 +91,9 @@ button,select,input,textarea{font:inherit;color:inherit}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .checks{display:flex;flex-direction:column;gap:7px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
 .checks label{display:flex;gap:9px;align-items:flex-start;font-size:14px;cursor:pointer}
-.checks input{margin-top:3px;accent-color:var(--accent)}
+.checks input{margin-top:3px;accent-color:var(--accent);width:auto;flex:none}
+.checks label span{flex:1}
+a.btn{text-decoration:none;display:inline-block}
 .live{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .msg{white-space:pre-wrap;font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;user-select:all}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:14px;z-index:30}
@@ -116,6 +118,14 @@ button,select,input,textarea{font:inherit;color:inherit}
 .table th,.table td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
 .table th{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
 .table td.num{text-align:right;font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.chip{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.chip span{color:var(--muted);font-weight:500;margin-left:2px}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}.chip.on span{color:#ffd6d8}
+.stgs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line)}
+.stg{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:8px 10px;color:var(--muted);font-weight:600;cursor:pointer;white-space:nowrap}
+.stg b{font-variant-numeric:tabular-nums;margin-left:3px}.stg.on{color:var(--ink);border-bottom-color:var(--accent)}
+.btn.wa{background:#1FAF55}
 .login{max-width:380px;margin:12vh auto 0;display:flex;flex-direction:column;gap:14px}
 .logo{width:64px;height:64px;border-radius:16px}
 .install{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:14px;color:var(--muted)}
@@ -161,15 +171,14 @@ button,select,input,textarea{font:inherit;color:inherit}
   </nav>
 
   <section class="view" id="v-prospeccao">
-    <div class="secth"><p class="sub">Toda manhã: empresas novas pra abordar.</p><button class="btn" id="newBtn">+ Nova empresa</button></div>
-    <section class="stats" id="stats" aria-label="Resumo"></section>
+    <div class="secth"><p class="sub">Escolha o serviço, chame a empresa e mande a proposta.</p><button class="btn" id="newBtn">+ Nova empresa</button></div>
+    <nav class="chips" id="svcTabs" aria-label="Serviço"></nav>
+    <nav class="stgs" id="stgTabs" aria-label="Etapa"></nav>
     <section class="filters" aria-label="Filtros">
       <input id="q" type="search" placeholder="Buscar empresa, nicho ou cidade" aria-label="Buscar">
       <select id="fTemp" aria-label="Oportunidade"><option value="">Toda oportunidade</option><option value="hot">🔥 Quente</option><option value="warm">Morna</option><option value="cold">Fria</option></select>
-      <select id="fStage" aria-label="Etapa"></select>
-      <select id="fOffer" aria-label="Oferta"></select>
       <select id="fSize" aria-label="Porte"><option value="">Todo porte</option><option>Pequena</option><option>Média</option><option>Grande</option></select>
-      <select id="fSort" aria-label="Ordenar"><option value="score">Maior nota</option><option value="due">Próximo contato</option><option value="new">Mais recentes</option></select>
+      <select id="fSort" aria-label="Ordenar"><option value="score">Mais quentes primeiro</option><option value="due">Retorno mais próximo</option><option value="new">Mais recentes</option></select>
     </section>
     <div class="status" id="status">Carregando…</div>
     <section class="list" id="list"></section>
@@ -201,8 +210,9 @@ button,select,input,textarea{font:inherit;color:inherit}
       <ul>
         <li><b>Toda manhã chegam empresas novas</b> que precisam de ajuda no digital: sem site, atendendo tudo pelo WhatsApp ou com site velho.</li>
         <li><b>Cada empresa ganha uma nota</b>, tipo nota de prova: 🔥 <b>Quente</b> precisa muito, chame primeiro · <b>Morna</b> talvez precise · <b>Fria</b> precisa pouco.</li>
-        <li><b>O sistema já diz o que oferecer</b> (site, app, catálogo…) e <b>já escreve a mensagem</b>. É só tocar em Copiar mensagem e mandar.</li>
-        <li><b>Vá mudando a etapa</b> conforme a conversa anda: Encontrada → Abordada → Respondeu → Reunião → Fechou.</li>
+        <li><b>Cada empresa fica num serviço</b> (Site, Catálogo, Aplicativo, Gestão ou Automação). Toque no serviço lá em cima pra ver só as empresas dele.</li>
+        <li><b>WhatsApp</b> abre a conversa já com a mensagem pronta. Depois, <b>Montar proposta</b> gera a proposta do serviço (texto ou PDF) com o que está incluso, prazo e valor.</li>
+        <li><b>Vá mudando a etapa</b>: A abordar → Abordada → Em conversa → Proposta enviada → Fechou. Ao marcar a proposta como enviada, o retorno fica marcado pra 3 dias depois.</li>
         <li><b>Quando fecha, vira cliente</b> (botão Virar cliente), e as abas Clientes e Finanças controlam quanto ela paga e quando.</li>
         
       </ul>
@@ -265,21 +275,48 @@ button,select,input,textarea{font:inherit;color:inherit}
       <div class="field"><label for="f_wa">WhatsApp</label><input id="f_wa" placeholder="(61) 9…"></div>
       <div class="field"><label for="f_site">Site (se tiver)</label><input id="f_site" placeholder="https://…"></div>
       <div class="field"><label for="f_size">Porte</label><select id="f_size"><option value="">Não sei</option><option>Pequena</option><option>Média</option><option>Grande</option></select></div>
-      <div class="field"><label for="f_owner">Quem cuida</label><select id="f_owner"><option>Start</option><option>Naomi</option></select></div>
+      <div class="field"><label for="f_service">Serviço pra oferecer</label><select id="f_service"></select></div>
     </div>
     <datalist id="niches"><option>Clínica de estética</option><option>Salão de beleza</option><option>Barbearia</option><option>Doceria / confeitaria</option><option>Loja de roupas</option><option>Restaurante / delivery</option><option>Consultório / saúde</option><option>Academia / pilates</option><option>Advocacia / contabilidade</option><option>Pet shop</option><option>Imobiliária / corretor</option></datalist>
     <div class="field"><label>O que você viu no digital dela</label><div class="checks" id="checks"></div></div>
     <div class="live" id="live" aria-live="polite"></div>
     <div class="grid2">
       <div class="field"><label for="f_stage">Etapa</label><select id="f_stage"></select></div>
-      <div class="field"><label for="f_next">Próximo contato</label><input id="f_next" type="date"></div>
+      <div class="field"><label for="f_next">Data de retorno</label><input id="f_next" type="date"></div>
     </div>
+    <div class="field"><label for="f_why">O que falta pra ela (aparece no cartão)</label><input id="f_why" placeholder="Ex.: Sem site; pedidos só pelo WhatsApp"></div>
     <div class="field"><label for="f_praise">Algo pra elogiar (usa na mensagem)</label><input id="f_praise" placeholder="Ex.: os bolos de pote são lindos"></div>
     <div class="field"><label for="f_notes">Anotações</label><textarea id="f_notes" rows="3" placeholder="O que ela respondeu, valores falados…"></textarea></div>
     <div class="row">
       <button class="btn" type="submit" id="saveBtn">Salvar</button>
       <button class="btn ghost" type="button" id="delBtn" hidden>Excluir</button>
       <span class="status" id="delAsk" hidden>Excluir mesmo? <button class="btn ghost sm" type="button" id="delYes">Sim, excluir</button></span>
+    </div>
+  </form>
+</div>
+<!-- PROPOSTA -->
+<div class="sheet" id="prsheet" hidden>
+  <form class="panel" id="prform" aria-label="Proposta" onsubmit="return false">
+    <div class="row between"><h2 id="pr_title">Proposta</h2><button type="button" class="btn ghost sm" data-close="prsheet">Fechar</button></div>
+    <div class="grid2">
+      <div class="field"><label for="pr_service">Serviço</label><select id="pr_service"></select></div>
+      <div class="field"><label for="pr_model">Modelo</label><select id="pr_model"><option value="fixo">Fixo (paga uma vez)</option><option value="mensal">Mensalidade (alugado)</option></select></div>
+      <div class="field" id="pr_valueF"><label for="pr_value">Valor do projeto (R$)</label><input id="pr_value" type="number" min="0" step="0.01" inputmode="decimal" placeholder="em branco = a combinar"></div>
+      <div class="field" id="pr_monthlyF"><label for="pr_monthly">Manutenção por mês (R$, opcional)</label><input id="pr_monthly" type="number" min="0" step="0.01" inputmode="decimal"></div>
+      <div class="field"><label for="pr_days">Prazo (dias úteis)</label><input id="pr_days" type="number" min="1" inputmode="numeric"></div>
+      <div class="field"><label for="pr_valid">Validade (dias)</label><input id="pr_valid" type="number" min="1" inputmode="numeric"></div>
+    </div>
+    <div class="field"><label>O que está incluso</label><div class="checks" id="pr_items"></div></div>
+    <div class="field"><label for="pr_extra">Itens extras (um por linha)</label><textarea id="pr_extra" rows="2" placeholder="Ex.: 10 fotos profissionais dos produtos"></textarea></div>
+    <div class="field"><label>Prévia</label><div class="msg" id="pr_preview"></div></div>
+    <div class="row">
+      <button class="btn" type="button" id="pr_wa">Enviar no WhatsApp</button>
+      <button class="btn ghost" type="button" id="pr_copy">Copiar texto</button>
+      <button class="btn ghost" type="button" id="pr_pdf">Gerar PDF</button>
+    </div>
+    <div class="row">
+      <button class="btn ghost" type="button" id="pr_save">Salvar</button>
+      <button class="btn ghost" type="button" id="pr_sent">Marcar como enviada</button>
     </div>
   </form>
 </div>

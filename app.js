@@ -5,127 +5,162 @@ const $ = id => document.getElementById(id);
 /* ================= regras de prospecção ================= */
 const SIGNALS = [
   ['noSite', 'Não tem site', 30],
-  ['oldSite', 'Tem site, mas antigo ou ruim no celular', 18],
-  ['dmSales', 'Vende ou agenda na mão pelo direct/WhatsApp', 15],
-  ['products', 'Vende produtos (tem cardápio, peças, itens)', 8],
-  ['team', 'Tem equipe, filiais ou estoque pra controlar', 12],
-  ['recurring', 'Clientes voltam sempre (agenda, assinatura, fidelidade)', 8],
-  ['active', 'Posta com frequência e tem engajamento', 10],
-  ['reviews', 'Muitas avaliações no Google / clientes de verdade', 9],
+  ['oldSite', 'Site antigo ou ruim no celular', 18],
+  ['dmSales', 'Vende ou agenda na mão pelo WhatsApp/direct', 15],
+  ['products', 'Vende produtos', 8],
+  ['team', 'Tem equipe, filiais ou estoque', 12],
+  ['recurring', 'Clientes voltam sempre', 8],
+  ['active', 'Posta com frequência', 10],
+  ['reviews', 'Muitas avaliações / anos de mercado', 9],
 ];
-const OFFERS = {
-  siteAluga: 'Site alugado (mensalidade)', siteFixo: 'Site fixo (paga uma vez)', catalogo: 'Catálogo online',
-  gestao: 'Sistema de gestão (estoque e equipe)', app: 'Aplicativo da empresa', auto: 'Automação de atendimento'
+/* os 5 serviços da Start: cada empresa fica em 1 serviço principal */
+const SERVICES = {
+  site: {
+    name: 'Site', long: 'Site profissional', icon: '🌐',
+    pitch: 'um site profissional, rápido no celular, que aparece no Google e leva o cliente direto pro WhatsApp',
+    items: ['Site com as páginas: início, sobre, serviços/produtos e contato', 'Layout no celular e no computador, com a identidade da empresa', 'Botão de WhatsApp e mapa com o endereço', 'Configuração pra aparecer no Google (SEO básico)', 'Domínio próprio (www.suaempresa.com.br) e hospedagem', 'Ajustes de texto e fotos incluídos no primeiro mês'],
+    gains: ['Quem pesquisa no Google encontra a empresa', 'Passa mais confiança do que só o Instagram', 'Mais contatos chegando prontos no WhatsApp'],
+    days: 10,
+  },
+  catalogo: {
+    name: 'Catálogo', long: 'Catálogo online', icon: '🛍️',
+    pitch: 'um catálogo online com fotos e preços, em que o cliente escolhe os produtos e o pedido chega pronto no WhatsApp',
+    items: ['Catálogo com fotos, descrições, preços e categorias', 'Carrinho que envia o pedido completo no WhatsApp', 'Link próprio pra colocar na bio do Instagram', 'Painel simples pra trocar preços e produtos', 'Funciona no celular e no computador'],
+    gains: ['Menos tempo respondendo "quanto custa?" no direct', 'Pedidos chegam completos, sem erro', 'Vende mesmo fora do horário'],
+    days: 10,
+  },
+  app: {
+    name: 'Aplicativo', long: 'Aplicativo da empresa', icon: '📱',
+    pitch: 'um aplicativo da empresa, instalado no celular do cliente, pra agendar, comprar e receber novidades',
+    items: ['App instalável no celular (Android e iPhone), com o ícone da empresa', 'Agendamento ou pedidos online', 'Avisos e lembretes no celular do cliente', 'Área do cliente com histórico', 'Painel pra empresa acompanhar tudo'],
+    gains: ['Cliente agenda ou compra sozinho, sem esperar resposta', 'Menos faltas com os lembretes', 'A marca fica na tela do celular do cliente'],
+    days: 25,
+  },
+  gestao: {
+    name: 'Gestão', long: 'Sistema de gestão', icon: '📊',
+    pitch: 'um sistema de gestão no celular e no computador, com estoque, equipe e vendas num lugar só',
+    items: ['Controle de estoque com aviso de produto acabando', 'Cadastro da equipe, horários e comissões', 'Registro de vendas e relatório do mês', 'Acesso no celular e no computador, com login por pessoa', 'Treinamento da equipe na entrega'],
+    gains: ['Fim das planilhas e cadernos', 'Sabe na hora quanto vendeu e o que falta', 'Menos erro e menos perda de estoque'],
+    days: 30,
+  },
+  auto: {
+    name: 'Automação', long: 'Automação de atendimento', icon: '🤖',
+    pitch: 'uma automação de atendimento que responde as dúvidas comuns e organiza os pedidos sozinha',
+    items: ['Respostas automáticas para as perguntas mais comuns', 'Cardápio ou lista de serviços enviada na hora', 'Encaminhamento pra uma pessoa quando precisa', 'Organização dos pedidos e contatos'],
+    gains: ['Atende na hora, até de madrugada', 'Libera tempo da equipe', 'Nenhum cliente fica sem resposta'],
+    days: 15,
+  },
 };
-const STAGES = ['Encontrada','Qualificada','Abordada','Respondeu','Reunião','Proposta enviada','Fechou','Não agora'];
+const SVC_KEYS = Object.keys(SERVICES);
+/* etapas simples; as antigas são convertidas na leitura */
+const STAGES = ['A abordar', 'Abordada', 'Em conversa', 'Proposta enviada', 'Fechou', 'Não agora'];
+const STAGE_MAP = { 'Encontrada': 'A abordar', 'Qualificada': 'A abordar', 'Respondeu': 'Em conversa', 'Reunião': 'Em conversa' };
+const stageOf = l => STAGE_MAP[l.stage] || (STAGES.includes(l.stage) ? l.stage : 'A abordar');
 let LEADS = [], CLIENTS = [], PAYS = [];
-let col = null, ccol = null, pcol = null, editing = null, cEditing = null, pEditing = null;
+let col = null, ccol = null, pcol = null, editing = null, cEditing = null, pEditing = null, propLead = null;
+let SVC = 'todos', STG = 'abordar';
 
 function score(s){ let n = 0; for (const [k,,w] of SIGNALS) if (s[k]) n += w; if (s.noSite && s.oldSite) n -= 18; return Math.max(0, Math.min(100, n)); }
 function temp(n){ return n >= 55 ? 'hot' : n >= 30 ? 'warm' : 'cold'; }
 function tempLabel(t){ return t === 'hot' ? '🔥 Quente' : t === 'warm' ? 'Morna' : 'Fria'; }
-function offersFor(l){ return offers({ ...(l.signals || {}), _big: l.size === 'Grande' }); }
-function offers(s){
-  const o = [];
-  if (s.team || s._big) o.push('gestao');
-  if (s.products && s.dmSales) o.push('catalogo');
-  if (s.noSite || s.oldSite) o.push(s.reviews || s.team ? 'siteFixo' : 'siteAluga');
-  if (s.recurring) o.push('app');
-  if (s.dmSales && !o.includes('catalogo')) o.push('auto');
-  if (!o.length) o.push('siteAluga');
-  return o;
+function suggest(s, size){
+  if (s.products && s.dmSales) return 'catalogo';
+  if (s.noSite || s.oldSite) return 'site';
+  if (s.team || size === 'Grande') return 'gestao';
+  if (s.recurring) return 'app';
+  if (s.dmSales) return 'auto';
+  return 'site';
 }
+const svcOf = l => SERVICES[l.service] ? l.service : suggest(l.signals || {}, l.size);
 function why(s){
   const w = [];
-  if (s.noSite) w.push('quem pesquisa no Google não acha vocês');
-  if (s.oldSite) w.push('o site atual não ajuda quem chega pelo celular');
-  if (s.dmSales) w.push('responder pedido por pedido no direct toma o dia');
-  if (s.team) w.push('controlar estoque e equipe na mão gera erro');
-  if (s.recurring) w.push('cliente que volta sempre merece um jeito fácil de agendar ou comprar');
+  if (s.noSite) w.push('quem pesquisa a empresa no Google não encontra um site');
+  if (s.oldSite) w.push('o site atual não funciona bem no celular');
+  if (s.dmSales) w.push('os pedidos e agendamentos são feitos um a um no WhatsApp/direct');
+  if (s.products) w.push('os produtos não têm uma vitrine online com preços');
+  if (s.team) w.push('estoque e equipe são controlados na mão');
+  if (s.recurring) w.push('os clientes que voltam sempre não têm um jeito fácil de agendar ou comprar');
   return w;
 }
 function message(l){
-  const s = l.signals || {}, o = offers(s)[0], first = (l.name || '').trim();
-  const elogio = l.praise ? `vi o perfil de vocês e ${l.praise}! ` : 'vi o perfil de vocês e curti muito o trabalho! ';
+  const s = l.signals || {}, S = SERVICES[svcOf(l)], first = (l.name || '').trim();
+  const elogio = l.praise ? `vi o trabalho de vocês e ${l.praise.charAt(0).toLowerCase() + l.praise.slice(1).replace(/\.$/, '')}! ` : 'vi o trabalho de vocês e curti muito! ';
   const dor = why(s)[0] || 'dá pra vender mais com uma presença digital mais forte';
-  const pitch = {
-    siteAluga: 'Ajudo empresas a ter um site profissional sem pagar caro de uma vez: vocês pagam uma mensalidade e eu cuido de tudo, inclusive das atualizações.',
-    siteFixo: 'Eu crio sites profissionais, que abrem rápido no celular e aparecem no Google, e o site fica de vocês.',
-    catalogo: 'Eu monto catálogos online: o cliente vê tudo com foto e preço e já manda o pedido pronto no WhatsApp.',
-    gestao: 'Eu crio sistemas simples de gestão: estoque, equipe e vendas num lugar só, no celular.',
-    app: 'Eu crio aplicativos pra empresas: o cliente agenda, compra e recebe novidades direto no celular.',
-    auto: 'Eu crio automações de atendimento, pra responder as dúvidas comuns e organizar os pedidos sozinho.'
-  }[o];
-  return `Oi, ${first ? 'pessoal da ' + first : 'tudo bem'}! ${elogio}\n\nUma coisa que eu reparei: ${dor}.\n\n${pitch}\n\nPosso te mostrar em 2 minutinhos como ficaria pra vocês? Sem compromisso 😊`;
+  return `Oi, ${first ? 'pessoal da ' + first : 'tudo bem'}! Aqui é da Start, agência de marketing e tecnologia. ${elogio}\n\nReparei que ${dor}.\n\nA gente cria ${S.pitch}.\n\nPosso te mandar uma proposta rapidinha, sem compromisso? 😊`;
 }
 function esc(v){ return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function toast(t){ const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => el.hidden = true, 2200); }
 const today = () => new Date().toLocaleDateString('sv-SE');
 function fmt(d){ if (!d) return ''; const [, m, dd] = d.split('-'); return `${dd}/${m}`; }
 function safe(u){ return /^https:\/\//i.test(String(u || '')) ? String(u) : ''; }
+const BRL = n => (Number(n) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+function waLink(l, text){
+  let d = String(l.wa || '').replace(/\D/g, ''); if (!d) return '';
+  if (d.length >= 10 && d.length <= 11) d = '55' + d;
+  return `https://wa.me/${d}${text ? '?text=' + encodeURIComponent(text) : ''}`;
+}
 
 /* ================= prospecção ================= */
-$('fStage').innerHTML = '<option value="">Toda etapa</option>' + STAGES.map(s => `<option>${esc(s)}</option>`).join('');
-$('fOffer').innerHTML = '<option value="">Toda oferta</option>' + Object.entries(OFFERS).map(([k,v]) => `<option value="${k}">${esc(v)}</option>`).join('');
 $('f_stage').innerHTML = STAGES.map(s => `<option>${esc(s)}</option>`).join('');
+$('f_service').innerHTML = SVC_KEYS.map(k => `<option value="${k}">${SERVICES[k].icon} ${esc(SERVICES[k].long)}</option>`).join('');
 $('checks').innerHTML = SIGNALS.map(([k,l]) => `<label><input type="checkbox" id="s_${k}"> <span>${esc(l)}</span></label>`).join('');
-['q','fTemp','fStage','fOffer','fSize','fSort'].forEach(id => $(id).addEventListener('input', render));
+['q','fTemp','fSize','fSort'].forEach(id => $(id).addEventListener('input', render));
+const STG_GROUPS = { abordar: ['A abordar'], conversa: ['Abordada', 'Em conversa'], proposta: ['Proposta enviada'], fechou: ['Fechou'], pausa: ['Não agora'] };
+const STG_LABEL = { abordar: 'A abordar', conversa: 'Em conversa', proposta: 'Proposta enviada', fechou: 'Fechadas', pausa: 'Não agora' };
 
 function render(){
-  const fz = $('fSize').value, q = $('q').value.trim().toLowerCase(), ft = $('fTemp').value, fs = $('fStage').value, fo = $('fOffer').value, so = $('fSort').value;
-  const all = LEADS.map(l => ({ ...l, _s: score(l.signals || {}), _o: offersFor(l) }));
-  const t = today(), open = l => !['Fechou','Não agora'].includes(l.stage);
-  const hot = all.filter(l => temp(l._s) === 'hot' && open(l)).length;
-  const dueN = all.filter(l => l.next && l.next <= t && open(l)).length;
-  const talks = all.filter(l => ['Respondeu','Reunião','Proposta enviada'].includes(l.stage)).length;
-  const won = all.filter(l => l.stage === 'Fechou').length;
-  $('stats').innerHTML = [[all.length,'empresas na lista'],[hot,'quentes pra abordar'],[dueN,'contatos pra hoje'],[talks + ' · ' + won,'conversas · fechadas']]
-    .map(([n,l]) => `<div class="stat"><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join('');
-  const L = all.filter(l => (!q || [l.name,l.niche,l.city,l.ig].join(' ').toLowerCase().includes(q)) && (!ft || temp(l._s) === ft) && (!fs || l.stage === fs) && (!fo || l._o.includes(fo)) && (!fz || l.size === fz));
+  const fz = $('fSize').value, q = $('q').value.trim().toLowerCase(), ft = $('fTemp').value, so = $('fSort').value;
+  const all = LEADS.map(l => ({ ...l, stage: stageOf(l), _s: score(l.signals || {}), _v: svcOf(l) }));
+  const inSvc = all.filter(l => SVC === 'todos' || l._v === SVC);
+  $('svcTabs').innerHTML = [['todos', '✨', 'Todos'], ...SVC_KEYS.map(k => [k, SERVICES[k].icon, SERVICES[k].name])]
+    .map(([k, i, n]) => `<button type="button" class="chip${SVC === k ? ' on' : ''}" data-svc="${k}">${i} ${esc(n)} <span>${k === 'todos' ? all.length : all.filter(l => l._v === k).length}</span></button>`).join('');
+  $('stgTabs').innerHTML = Object.keys(STG_GROUPS)
+    .map(k => `<button type="button" class="stg${STG === k ? ' on' : ''}" data-stg="${k}">${esc(STG_LABEL[k])} <b>${inSvc.filter(l => STG_GROUPS[k].includes(l.stage)).length}</b></button>`).join('');
+  const L = inSvc.filter(l => STG_GROUPS[STG].includes(l.stage) && (!q || [l.name,l.niche,l.city,l.ig].join(' ').toLowerCase().includes(q)) && (!ft || temp(l._s) === ft) && (!fz || l.size === fz));
   L.sort(so === 'due' ? (a,b) => (a.next || '9999').localeCompare(b.next || '9999') : so === 'new' ? (a,b) => (b.created || 0) - (a.created || 0) : (a,b) => b._s - a._s);
-  $('importBox').hidden = all.length > 0;
   $('list').innerHTML = !all.length
-    ? '<div class="empty">Nenhuma empresa ainda. Toque em <b>+ Nova empresa</b>, ou importe os dados do sistema antigo na aba <b>Como funciona</b>.</div>'
-    : L.length ? L.map(card).join('') : '<div class="empty">Nada com esses filtros.</div>';
-}
-function contacts(l){
-  const parts = [];
-  const ig = String(l.ig || '').trim().replace(/^@/, '');
-  if (ig) parts.push(`<a href="https://instagram.com/${encodeURIComponent(ig)}" target="_blank" rel="noopener">@${esc(ig)}</a>`);
-  if (l.wa) parts.push(`<span class="tel">${esc(l.wa)}</span>`);
-  if (safe(l.site)) parts.push(`<a href="${esc(safe(l.site))}" target="_blank" rel="noopener">site</a>`);
-  if (safe(l.src)) parts.push(`<a href="${esc(safe(l.src))}" target="_blank" rel="noopener">fonte</a>`);
-  return parts.length ? `<div class="contacts">${parts.join('')}</div>` : '';
+    ? '<div class="empty">Nenhuma empresa ainda. Toque em <b>+ Nova empresa</b>.</div>'
+    : L.length ? L.map(card).join('') : `<div class="empty">Nenhuma empresa em <b>${esc(STG_LABEL[STG])}</b>${SVC !== 'todos' ? ` no serviço <b>${esc(SERVICES[SVC].long)}</b>` : ''}.</div>`;
 }
 function card(l){
-  const t = temp(l._s), g = SIGNALS.filter(([k]) => (l.signals || {})[k]).map(([,lab]) => lab);
+  const t = temp(l._s), S = SERVICES[l._v];
+  const ig = String(l.ig || '').trim().replace(/^@/, '');
+  const wa = waLink(l, message(l));
   const late = l.next && l.next <= today() && !['Fechou','Não agora'].includes(l.stage);
   return `<article class="card" data-id="${esc(l.id)}">
-    <div class="row between"><span class="name">${esc(l.name)}</span><span class="score ${t}">${tempLabel(t)} · ${l._s}</span></div>
-    <div class="meta">${l.size ? `<span class="size">${esc(l.size)}</span> ` : ''}${esc([l.niche, l.city].filter(Boolean).join(' · '))}${l.by === 'claude' ? ' · <span class="found">trazida pelo Claude</span>' : ''}</div>
-    ${contacts(l)}
-    ${l.why ? `<div class="meta">${esc(l.why)}</div>` : ''}
-    <div class="offer">Oferta: <b>${esc(OFFERS[l._o[0]])}</b>${l._o.length > 1 ? ' · também: ' + esc(l._o.slice(1).map(k => OFFERS[k]).join(', ')) : ''}</div>
-    ${g.length ? `<div class="gaps">${g.slice(0,4).map(x => `<span class="gap">${esc(x)}</span>`).join('')}</div>` : ''}
+    <div class="row between"><span class="name">${esc(l.name)}</span><span class="score ${t}">${tempLabel(t)}</span></div>
+    <div class="meta">${esc([l.niche, l.city, l.size].filter(Boolean).join(' · '))}</div>
+    <div class="offer">${S.icon} <b>${esc(S.long)}</b>${l.why ? ` · ${esc(l.why)}` : ''}</div>
+    <div class="row">
+      ${wa ? `<a class="btn sm wa" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
+      ${ig ? `<a class="btn ghost sm" href="https://instagram.com/${encodeURIComponent(ig)}" target="_blank" rel="noopener">Instagram</a>` : ''}
+      <button class="btn ghost sm" data-copy="${esc(l.id)}">Copiar mensagem</button>
+    </div>
     <div class="row between">
       <select class="stage" data-stage="${esc(l.id)}" aria-label="Etapa">${STAGES.map(s => `<option${s === l.stage ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>
-      ${l.next ? `<span class="${late ? 'due' : 'meta'}">${late ? 'Contatar: ' : 'Próximo: '}${fmt(l.next)}</span>` : (l.owner ? `<span class="meta">Quem cuida: <b>${esc(l.owner)}</b></span>` : '')}
+      ${l.next ? `<span class="${late ? 'due' : 'meta'}">${late ? 'Retornar: ' : 'Retorno: '}${fmt(l.next)}</span>` : ''}
     </div>
     <div class="row">
-      <button class="btn sm" data-copy="${esc(l.id)}">Copiar mensagem</button>
-      <button class="btn ghost sm" data-edit="${esc(l.id)}">Abrir ficha</button>
+      <button class="btn sm" data-prop="${esc(l.id)}">📄 ${l.proposal ? 'Ver proposta' : 'Montar proposta'}</button>
+      <button class="btn ghost sm" data-edit="${esc(l.id)}">Ficha</button>
       ${l.stage === 'Fechou' && !CLIENTS.some(c => c.leadId === l.id) ? `<button class="btn ghost sm" data-toclient="${esc(l.id)}">Virar cliente</button>` : ''}
     </div>
   </article>`;
 }
+document.addEventListener('click', e => {
+  const s = e.target.closest('[data-svc],[data-stg]'); if (!s) return;
+  if (s.dataset.svc) SVC = s.dataset.svc; else STG = s.dataset.stg;
+  render();
+});
 
 function openForm(l){
   editing = l || null;
   $('formTitle').textContent = l ? l.name : 'Nova empresa';
   $('f_name').value = l?.name || ''; $('f_niche').value = l?.niche || ''; $('f_city').value = l?.city || '';
   $('f_ig').value = l?.ig || ''; $('f_wa').value = l?.wa || ''; $('f_site').value = l?.site || '';
-  $('f_owner').value = l?.owner || 'Start'; $('f_size').value = l?.size || ''; $('f_stage').value = l?.stage || 'Encontrada'; $('f_next').value = l?.next || '';
-  $('f_praise').value = l?.praise || ''; $('f_notes').value = l?.notes || '';
+  $('f_size').value = l?.size || ''; $('f_stage').value = l ? stageOf(l) : 'A abordar'; $('f_next').value = l?.next || '';
+  $('f_service').value = l ? svcOf(l) : (SVC !== 'todos' ? SVC : 'site');
+  $('f_why').value = l?.why || ''; $('f_praise').value = l?.praise || ''; $('f_notes').value = l?.notes || '';
   for (const [k] of SIGNALS) $('s_' + k).checked = !!(l?.signals || {})[k];
   $('delBtn').hidden = !l; $('delAsk').hidden = true;
   $('sheet').hidden = false; updateLive();
@@ -133,19 +168,17 @@ function openForm(l){
 function formData(){
   const signals = {}; for (const [k] of SIGNALS) if ($('s_' + k).checked) signals[k] = true;
   return { name: $('f_name').value.trim(), niche: $('f_niche').value.trim(), city: $('f_city').value.trim(), ig: $('f_ig').value.trim(),
-    wa: $('f_wa').value.trim(), site: $('f_site').value.trim(), owner: $('f_owner').value, size: $('f_size').value, stage: $('f_stage').value,
-    next: $('f_next').value, praise: $('f_praise').value.trim(), notes: $('f_notes').value.trim(), signals };
+    wa: $('f_wa').value.trim(), site: $('f_site').value.trim(), size: $('f_size').value, stage: $('f_stage').value, service: $('f_service').value,
+    next: $('f_next').value, why: $('f_why').value.trim(), praise: $('f_praise').value.trim(), notes: $('f_notes').value.trim(), signals };
 }
 function updateLive(){
-  const d = formData(), n = score(d.signals), t = temp(n), o = offers(d.signals);
+  const d = formData(), n = score(d.signals), t = temp(n);
   const live = $('live'); live.innerHTML = '';
   const head = document.createElement('div'); head.className = 'row between';
-  head.innerHTML = `<b>Nota de oportunidade</b><span class="score ${t}">${tempLabel(t)} · ${n}</span>`;
-  const off = document.createElement('div'); off.className = 'offer';
-  off.innerHTML = `Oferta sugerida: <b>${esc(OFFERS[o[0]])}</b>${o.length > 1 ? ' · também: ' + esc(o.slice(1).map(k => OFFERS[k]).join(', ')) : ''}`;
-  const lab = document.createElement('b'); lab.textContent = 'Mensagem pronta';
+  head.innerHTML = `<b>Oportunidade</b><span class="score ${t}">${tempLabel(t)} · ${n}</span>`;
+  const lab = document.createElement('b'); lab.textContent = 'Mensagem de abordagem';
   const msg = document.createElement('div'); msg.className = 'msg'; msg.textContent = message(d);
-  live.append(head, off, lab, msg);
+  live.append(head, lab, msg);
 }
 $('form').addEventListener('input', updateLive);
 $('newBtn').onclick = () => openForm(null);
@@ -154,7 +187,7 @@ $('form').addEventListener('submit', async e => {
   const d = formData(); if (!d.name) return;
   $('saveBtn').disabled = true;
   try {
-    const { id, _s, _o, ...rest } = editing || {};
+    const { id, _s, _v, owner, ...rest } = editing || {};
     if (editing) await col.doc(editing.id).set({ ...rest, ...d, created: rest.created || Date.now(), updated: Date.now() });
     else await col.add({ ...d, created: Date.now(), updated: Date.now() });
     $('sheet').hidden = true; toast('Salvo ✓');
@@ -167,8 +200,109 @@ $('delYes').onclick = async () => {
   try { await col.doc(editing.id).delete(); $('sheet').hidden = true; toast('Empresa excluída'); } catch { toast('Não consegui excluir.'); }
 };
 
+/* ================= proposta ================= */
+function propDefaults(l){
+  const k = svcOf(l), S = SERVICES[k], p = l.proposal || {};
+  return { service: p.service || k, model: p.model || (k === 'site' ? 'mensal' : 'fixo'), value: p.value ?? '', monthly: p.monthly ?? '', days: p.days || S.days, items: p.items || S.items.slice(), extra: p.extra || '', valid: p.valid || 15 };
+}
+function openProp(l){
+  propLead = l; const d = propDefaults(l);
+  $('pr_title').textContent = 'Proposta · ' + l.name;
+  $('pr_service').innerHTML = SVC_KEYS.map(k => `<option value="${k}">${SERVICES[k].icon} ${esc(SERVICES[k].long)}</option>`).join('');
+  $('pr_service').value = d.service; $('pr_model').value = d.model; $('pr_value').value = d.value; $('pr_monthly').value = d.monthly;
+  $('pr_days').value = d.days; $('pr_extra').value = d.extra; $('pr_valid').value = d.valid;
+  propItems(d.items); syncProp(); $('prsheet').hidden = false;
+}
+function propItems(sel){
+  const S = SERVICES[$('pr_service').value];
+  $('pr_items').innerHTML = S.items.map((t, i) => `<label><input type="checkbox" data-pi="${i}"${!sel || sel.includes(t) ? ' checked' : ''}> <span>${esc(t)}</span></label>`).join('');
+}
+function propData(){
+  const S = SERVICES[$('pr_service').value];
+  return { service: $('pr_service').value, model: $('pr_model').value, value: $('pr_value').value === '' ? '' : +$('pr_value').value, monthly: $('pr_monthly').value === '' ? '' : +$('pr_monthly').value,
+    days: +$('pr_days').value || S.days, items: [...$('pr_items').querySelectorAll('[data-pi]')].filter(x => x.checked).map(x => S.items[+x.dataset.pi]),
+    extra: $('pr_extra').value.trim(), valid: +$('pr_valid').value || 15 };
+}
+function priceText(p){
+  if (p.model === 'mensal') return p.monthly !== '' ? `${BRL(p.monthly)} por mês${p.value !== '' && p.value > 0 ? ` + ${BRL(p.value)} de implantação` : ''}, com atualizações e suporte incluídos` : 'a combinar';
+  return p.value !== '' ? `${BRL(p.value)} (pagamento único; o projeto fica de vocês)${p.monthly !== '' && p.monthly > 0 ? ` + ${BRL(p.monthly)}/mês de manutenção e hospedagem` : ''}` : 'a combinar';
+}
+function propText(l, p){
+  const S = SERVICES[p.service], dores = why(l.signals || {});
+  const extras = p.extra ? p.extra.split('\n').map(x => x.trim()).filter(Boolean) : [];
+  return [
+    `*Proposta Start · ${S.long}*`,
+    `Para: ${l.name}${l.city ? ' (' + l.city + ')' : ''}`,
+    '',
+    '*O que a gente viu*',
+    ...(dores.length ? dores.map(x => '• ' + x.charAt(0).toUpperCase() + x.slice(1)) : ['• Dá pra vender mais com uma presença digital mais forte']),
+    '',
+    '*A solução*',
+    `Criar ${S.pitch}.`,
+    '',
+    '*O que está incluso*',
+    ...p.items.map(x => '✓ ' + x), ...extras.map(x => '✓ ' + x),
+    '',
+    '*Resultados esperados*',
+    ...S.gains.map(x => '• ' + x),
+    '',
+    `*Prazo:* ${p.days} dias úteis após a aprovação e o envio do material (logo, fotos e textos)`,
+    `*Investimento:* ${priceText(p)}`,
+    `*Validade da proposta:* ${p.valid} dias`,
+    '',
+    '*Próximos passos:* aprovar a proposta → assinatura do contrato → começamos o projeto.',
+    '',
+    'Start · marketing e tecnologia para empresas',
+  ].join('\n');
+}
+function syncProp(){
+  const p = propData();
+  $('pr_valueF').querySelector('label').textContent = p.model === 'mensal' ? 'Implantação (R$, opcional)' : 'Valor do projeto (R$)';
+  $('pr_monthlyF').querySelector('label').textContent = p.model === 'mensal' ? 'Mensalidade (R$)' : 'Manutenção por mês (R$, opcional)';
+  if (propLead) $('pr_preview').textContent = propText(propLead, p);
+}
+$('pr_service').addEventListener('input', () => { const S = SERVICES[$('pr_service').value]; $('pr_days').value = S.days; propItems(null); syncProp(); });
+$('prform').addEventListener('input', syncProp);
+async function saveProp(sent){
+  if (!propLead) return;
+  const p = propData();
+  const patch = { proposal: { ...p, at: today() }, service: p.service, updated: Date.now() };
+  if (sent) { patch.stage = 'Proposta enviada'; if (!propLead.next) { const d = new Date(); d.setDate(d.getDate() + 3); patch.next = d.toLocaleDateString('sv-SE'); } }
+  try { await col.doc(propLead.id).update(patch); toast(sent ? 'Marcada como enviada · retorno em 3 dias ✓' : 'Proposta salva ✓'); if (sent) $('prsheet').hidden = true; }
+  catch { toast('Não consegui salvar a proposta.'); }
+}
+$('pr_save').onclick = () => saveProp(false);
+$('pr_sent').onclick = () => saveProp(true);
+$('pr_copy').onclick = async () => { try { await navigator.clipboard.writeText($('pr_preview').textContent); toast('Proposta copiada'); } catch { toast('Selecione o texto e copie'); } };
+$('pr_wa').onclick = () => { const u = propLead && waLink(propLead, $('pr_preview').textContent); if (u) window.open(u, '_blank', 'noopener'); else toast('Essa empresa não tem WhatsApp na ficha'); };
+$('pr_pdf').onclick = () => {
+  if (!propLead) return;
+  const l = propLead, p = propData(), S = SERVICES[p.service], dores = why(l.signals || {});
+  const extras = p.extra ? p.extra.split('\n').map(x => x.trim()).filter(Boolean) : [];
+  const li = a => a.map(x => `<li>${esc(x)}</li>`).join('');
+  const w = window.open('', '_blank'); if (!w) { toast('Libere pop-ups pra gerar o PDF'); return; }
+  w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Proposta Start · ${esc(l.name)}</title><style>
+    @page{size:A4;margin:16mm}*{box-sizing:border-box}body{font:12pt/1.55 Arial,Helvetica,sans-serif;color:#151515;margin:0 auto;max-width:820px;padding:24px}@media print{body{padding:0}}
+    header{background:#0A0A0A;color:#fff;padding:26px 30px;border-radius:14px}header .k{color:#FF4A4F;font-weight:700;letter-spacing:.08em;font-size:10pt;text-transform:uppercase}
+    h1{margin:6px 0 2px;font-size:22pt}h2{font-size:13pt;margin:22px 0 6px;color:#E0141E}ul{margin:0;padding-left:20px}li{margin:3px 0}
+    .box{border:1px solid #ddd;border-radius:12px;padding:14px 18px;margin-top:18px}.price{font-size:15pt;font-weight:700}
+    footer{margin-top:26px;font-size:10pt;color:#666;border-top:1px solid #eee;padding-top:10px}.btn{position:fixed;right:16px;top:16px;background:#E0141E;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}
+    @media print{.btn{display:none}header{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+  </style></head><body>
+  <button class="btn" onclick="print()">Salvar em PDF</button>
+  <header><div class="k">Start · marketing e tecnologia</div><h1>Proposta · ${esc(S.long)}</h1><div>Para <b>${esc(l.name)}</b>${l.city ? ' · ' + esc(l.city) : ''} · ${new Date().toLocaleDateString('pt-BR')}</div></header>
+  <h2>O que a gente viu</h2><ul>${li(dores.length ? dores.map(x => x.charAt(0).toUpperCase() + x.slice(1)) : ['Dá pra vender mais com uma presença digital mais forte'])}</ul>
+  <h2>A solução</h2><p>Criar ${esc(S.pitch)}.</p>
+  <h2>O que está incluso</h2><ul>${li([...p.items, ...extras])}</ul>
+  <h2>Resultados esperados</h2><ul>${li(S.gains)}</ul>
+  <div class="box"><div><b>Prazo:</b> ${p.days} dias úteis após a aprovação e o envio do material (logo, fotos e textos).</div><div class="price">Investimento: ${esc(priceText(p))}</div><div>Validade da proposta: ${p.valid} dias.</div></div>
+  <h2>Próximos passos</h2><p>Aprovar a proposta → assinatura do contrato → começamos o projeto.</p>
+  <footer>Start · marketing e tecnologia para empresas</footer>
+  </body></html>`);
+  w.document.close();
+};
+
 /* ================= clientes e finanças ================= */
-const BRL = n => (Number(n) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const ym = d => String(d || '').slice(0, 7);
 const curYM = () => today().slice(0, 7);
 const MONTHS = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
@@ -272,7 +406,7 @@ $('newPay').onclick = () => openPay(null);
 
 /* ================= cliques gerais ================= */
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-copy],[data-edit],[data-close],[data-toclient],[data-cedit],[data-paymonth],[data-extra],[data-pedit],[data-markpaid]'); if (!t) return;
+  const t = e.target.closest('[data-prop],[data-copy],[data-edit],[data-close],[data-toclient],[data-cedit],[data-paymonth],[data-extra],[data-pedit],[data-markpaid]'); if (!t) return;
   const d = t.dataset;
   if (d.copy) {
     const l = LEADS.find(x => x.id === d.copy); if (!l) return;
@@ -280,6 +414,7 @@ document.addEventListener('click', async e => {
     catch { openForm(l); toast('Selecione a mensagem na ficha pra copiar'); }
   }
   if (d.edit) openForm(LEADS.find(x => x.id === d.edit));
+  if (d.prop) openProp(LEADS.find(x => x.id === d.prop));
   if (d.close) $(d.close).hidden = true;
   if (d.toclient) openClient(null, LEADS.find(x => x.id === d.toclient));
   if (d.cedit) openClient(CLIENTS.find(x => x.id === d.cedit));
@@ -293,8 +428,8 @@ document.addEventListener('change', async e => {
   const s = e.target.closest('[data-stage]'); if (!s) return;
   try { await col.doc(s.dataset.stage).update({ stage: s.value, updated: Date.now() }); toast('Etapa: ' + s.value); } catch { toast('Não consegui mudar a etapa.'); render(); }
 });
-['sheet','csheet','psheet'].forEach(id => $(id).addEventListener('click', e => { if (e.target === $(id)) $(id).hidden = true; }));
-document.addEventListener('keydown', e => { if (e.key === 'Escape') ['sheet','csheet','psheet'].forEach(id => $(id).hidden = true); });
+['sheet','csheet','psheet','prsheet'].forEach(id => $(id).addEventListener('click', e => { if (e.target === $(id)) $(id).hidden = true; }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') ['sheet','csheet','psheet','prsheet'].forEach(id => $(id).hidden = true); });
 
 /* ================= abas ================= */
 const TABS = ['prospeccao','clientes','financas','ajuda'];
