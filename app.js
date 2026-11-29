@@ -109,7 +109,7 @@ function card(l){
     ${g.length ? `<div class="gaps">${g.slice(0,4).map(x => `<span class="gap">${esc(x)}</span>`).join('')}</div>` : ''}
     <div class="row between">
       <select class="stage" data-stage="${esc(l.id)}" aria-label="Etapa">${STAGES.map(s => `<option${s === l.stage ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>
-      ${l.next ? `<span class="${late ? 'due' : 'meta'}">${late ? 'Contatar: ' : 'Próximo: '}${fmt(l.next)}</span>` : `<span class="meta">${esc(l.owner || '')}</span>`}
+      ${l.next ? `<span class="${late ? 'due' : 'meta'}">${late ? 'Contatar: ' : 'Próximo: '}${fmt(l.next)}</span>` : (l.owner ? `<span class="meta">Quem cuida: <b>${esc(l.owner)}</b></span>` : '')}
     </div>
     <div class="row">
       <button class="btn sm" data-copy="${esc(l.id)}">Copiar mensagem</button>
