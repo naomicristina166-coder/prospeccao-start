@@ -141,7 +141,8 @@ function card(l){
       ${l.next ? `<span class="${late ? 'due' : 'meta'}">${late ? 'Retornar: ' : 'Retorno: '}${fmt(l.next)}</span>` : ''}
     </div>
     <div class="row">
-      <button class="btn sm" data-prop="${esc(l.id)}">📄 ${l.proposal ? 'Ver proposta' : 'Montar proposta'}</button>
+      ${pv(l).status === 'pronta' ? `<button class="btn sm" data-pvcopy="${esc(l.id)}">✅ Copiar link da prévia</button>` : pv(l).status === 'pedida' ? '<span class="pill wait">⏳ Prévia pedida</span>' : `<button class="btn sm" data-pvask="${esc(l.id)}">✨ Pedir prévia</button>`}
+      <button class="btn ghost sm" data-prop="${esc(l.id)}">📄 ${l.proposal ? 'Ver proposta' : 'Proposta'}</button>
       <button class="btn ghost sm" data-brief="${esc(l.id)}">📝 Briefing${briefCount(l) ? ' ✓' : ''}</button>
       <button class="btn ghost sm" data-edit="${esc(l.id)}">Ficha</button>
       ${l.stage === 'Fechou' && !CLIENTS.some(c => c.leadId === l.id) ? `<button class="btn ghost sm" data-toclient="${esc(l.id)}">Virar cliente</button>` : ''}
@@ -200,6 +201,77 @@ $('delYes').onclick = async () => {
   if (!editing) return;
   try { await col.doc(editing.id).delete(); $('sheet').hidden = true; toast('Empresa excluída'); } catch { toast('Não consegui excluir.'); }
 };
+
+/* ================= prévias =================
+   A Start pede a prévia no cartão → a empresa vai pra aba Prévias (Pra fazer).
+   A Naomi + Claude fazem a prévia e colam o link → fica Pronta, com link e mensagem pra copiar. */
+const pv = l => l.preview || {};
+function previewMsg(l){
+  const S = SERVICES[svcOf(l)], u = pv(l).url || '';
+  return `Oi${l.name ? ', pessoal da ' + l.name : ''}! Aqui é da Start. Como combinamos, aqui está a prévia de como pode ficar o ${S.long.toLowerCase()} de vocês: ${u}\n\nÉ só abrir no celular. Qualquer ajuste, me fala que a gente adapta!`;
+}
+async function setPreview(l, patch){
+  try { await col.doc(l.id).update({ preview: { ...pv(l), ...patch }, updated: Date.now() }); return true; }
+  catch { toast('Não consegui salvar.'); return false; }
+}
+function renderPreviews(){
+  const all = LEADS.map(l => ({ ...l, stage: stageOf(l), _s: score(l.signals || {}), _v: svcOf(l) }));
+  const todo = all.filter(l => pv(l).status === 'pedida').sort((a, b) => (pv(a).requestedAt || 0) - (pv(b).requestedAt || 0));
+  const done = all.filter(l => pv(l).status === 'pronta').sort((a, b) => (pv(b).readyAt || 0) - (pv(a).readyAt || 0));
+  const badge = $('pvBadge'); if (badge) { badge.textContent = todo.length || ''; badge.hidden = !todo.length; }
+  const b = l => l.briefing || {};
+  const det = l => {
+    const S = SERVICES[l._v], ig = String(l.ig || '').trim().replace(/^@/, '');
+    const rows = [['Serviço', `${S.icon} ${S.long}`], ['Nicho', l.niche], ['Cidade', l.city], ['Porte', l.size], ['O que falta', l.why], ['Elogio', l.praise], ['Instagram', ig ? '@' + ig : ''], ['WhatsApp', l.wa], ['Site atual', l.site], ['Cores e logo', b(l).logo], ['O que vende', b(l).oque], ['Diferencial', b(l).dif], ['Referências', b(l).refs], ['Obs. pra prévia', pv(l).note]].filter(r => r[1]);
+    return `<div class="pvdet">${rows.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>`;
+  };
+  $('pvTodo').innerHTML = todo.length ? todo.map(l => `<article class="card">
+      <div class="row between"><span class="name">${esc(l.name)}</span><span class="pill wait">⏳ Pra fazer</span></div>
+      <div class="meta">Pedida em ${esc(new Date(pv(l).requestedAt || Date.now()).toLocaleDateString('pt-BR'))}</div>
+      ${det(l)}
+      <div class="field"><label>Link da prévia</label><input data-pvurl="${esc(l.id)}" placeholder="https://… (cole aqui quando estiver pronta)" value="${esc(pv(l).url || '')}"></div>
+      <div class="row"><button class="btn sm" data-pvready="${esc(l.id)}">✅ Marcar como pronta</button><button class="btn ghost sm" data-pvcancel="${esc(l.id)}">Cancelar pedido</button></div>
+    </article>`).join('') : '<div class="empty">Nenhuma prévia pra fazer. Quando a Start for abordar uma empresa, é só tocar em <b>✨ Pedir prévia</b> no cartão dela.</div>';
+  $('pvDone').innerHTML = done.length ? done.map(l => {
+    const S = SERVICES[l._v], wa = waLink(l, previewMsg(l));
+    return `<article class="card">
+      <div class="row between"><span class="name">${esc(l.name)}</span><span class="pill ok">✅ Pronta</span></div>
+      <div class="meta">${S.icon} ${esc(S.long)} · ${esc([l.niche, l.city].filter(Boolean).join(' · '))}</div>
+      <div class="pvlink"><a href="${esc(safe(pv(l).url))}" target="_blank" rel="noopener">${esc(pv(l).url || '')}</a></div>
+      <div class="row">
+        <button class="btn sm" data-pvcopy="${esc(l.id)}">Copiar link</button>
+        <button class="btn ghost sm" data-pvmsg="${esc(l.id)}">Copiar mensagem com o link</button>
+        ${wa ? `<a class="btn sm wa" href="${esc(wa)}" target="_blank" rel="noopener">Mandar no WhatsApp</a>` : ''}
+      </div>
+      <div class="row"><button class="btn ghost sm" data-prop="${esc(l.id)}">📄 Proposta</button><button class="btn ghost sm" data-pvredo="${esc(l.id)}">Pedir ajuste</button></div>
+    </article>`; }).join('') : '<div class="empty">As prévias prontas aparecem aqui, com o link pra copiar e mandar pro cliente.</div>';
+}
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-pvask],[data-pvready],[data-pvcancel],[data-pvcopy],[data-pvmsg],[data-pvredo]'); if (!t) return;
+  const id = t.dataset.pvask || t.dataset.pvready || t.dataset.pvcancel || t.dataset.pvcopy || t.dataset.pvmsg || t.dataset.pvredo;
+  const l = LEADS.find(x => x.id === id); if (!l) return;
+  if (t.dataset.pvask !== undefined && t.hasAttribute('data-pvask')) {
+    const note = prompt('Algum detalhe pra prévia? (opcional)\nEx.: destacar os bolos de pote, usar o rosa do logo', pv(l).note || '');
+    if (note === null) return;
+    if (await setPreview(l, { status: 'pedida', requestedAt: Date.now(), note: note.trim() })) toast('Prévia pedida ✓ Está na aba Prévias');
+  }
+  if (t.hasAttribute('data-pvready')) {
+    const inp = document.querySelector(`[data-pvurl="${CSS.escape(id)}"]`), url = (inp && inp.value.trim()) || '';
+    if (!/^https:\/\//i.test(url)) { toast('Cole o link da prévia (começa com https://)'); inp && inp.focus(); return; }
+    if (await setPreview(l, { status: 'pronta', url, readyAt: Date.now() })) toast('Prévia pronta ✓');
+  }
+  if (t.hasAttribute('data-pvcancel')) { if (await setPreview(l, { status: '', note: '' })) toast('Pedido cancelado'); }
+  if (t.hasAttribute('data-pvredo')) {
+    const note = prompt('O que precisa ajustar na prévia?', ''); if (note === null) return;
+    if (await setPreview(l, { status: 'pedida', requestedAt: Date.now(), note: note.trim() })) toast('Ajuste pedido ✓');
+  }
+  if (t.hasAttribute('data-pvcopy')) { try { await navigator.clipboard.writeText(pv(l).url || ''); toast('Link copiado'); } catch { toast('Não consegui copiar'); } }
+  if (t.hasAttribute('data-pvmsg')) { try { await navigator.clipboard.writeText(previewMsg(l)); toast('Mensagem com o link copiada'); } catch { toast('Não consegui copiar'); } }
+});
+document.addEventListener('input', e => {
+  const i = e.target.closest && e.target.closest('[data-pvurl]'); if (!i) return;
+  clearTimeout(i._t); i._t = setTimeout(() => { const l = LEADS.find(x => x.id === i.dataset.pvurl); if (l && i.value.trim() !== (pv(l).url || '')) col.doc(l.id).update({ preview: { ...pv(l), url: i.value.trim() } }).catch(() => {}); }, 900);
+});
 
 /* ================= briefing ================= */
 const BRIEF_BASE = [
@@ -490,7 +562,7 @@ document.addEventListener('change', async e => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape') ['sheet','csheet','psheet','prsheet','brsheet'].forEach(id => $(id).hidden = true); });
 
 /* ================= abas ================= */
-const TABS = ['prospeccao','clientes','financas','ajuda'];
+const TABS = ['prospeccao','previas','clientes','financas','ajuda'];
 function showTab(){
   const h = location.hash.slice(1), cur = TABS.includes(h) ? h : 'prospeccao';
   TABS.forEach(k => { $('v-' + k).hidden = k !== cur; document.querySelector(`[data-tab="${k}"]`).setAttribute('aria-selected', String(k === cur)); });
@@ -531,7 +603,7 @@ function startData(){
   col.onSnapshot(snap => {
     LEADS = snap.docs.map(d => ({ id: d.id, ...(d.data() || {}) }));
     $('status').textContent = LEADS.length ? `${LEADS.length} ${LEADS.length === 1 ? 'empresa' : 'empresas'} · atualiza sozinho pras duas` : '';
-    render();
+    render(); renderPreviews();
   }, () => { $('status').textContent = 'Não consegui carregar. Confira a internet e recarregue.'; });
   ccol.onSnapshot(s => { CLIENTS = s.docs.map(d => ({ id: d.id, ...(d.data() || {}) })); render(); renderClients(); renderFin(); });
   pcol.onSnapshot(s => { PAYS = s.docs.map(d => ({ id: d.id, ...(d.data() || {}) })); renderClients(); renderFin(); });

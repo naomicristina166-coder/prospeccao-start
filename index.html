@@ -126,6 +126,10 @@ a.btn{text-decoration:none;display:inline-block}
 .stg{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:8px 10px;color:var(--muted);font-weight:600;cursor:pointer;white-space:nowrap}
 .stg b{font-variant-numeric:tabular-nums;margin-left:3px}.stg.on{color:var(--ink);border-bottom-color:var(--accent)}
 .btn.wa{background:#1FAF55}
+.badge{display:inline-block;min-width:18px;background:var(--accent);color:#fff;border-radius:99px;font-size:11px;padding:1px 6px;margin-left:3px}
+.pvdet{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+.pvdet div{display:flex;flex-direction:column;min-width:0}.pvdet span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.pvdet b{font-size:13px;font-weight:500;overflow-wrap:anywhere}
+.pvlink{font-size:13px;overflow-wrap:anywhere}.pvlink a{color:var(--accent-text)}
 .optbox{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .brh{font-size:15px;margin:6px 0 0;color:var(--accent-text)}
 .login{max-width:380px;margin:12vh auto 0;display:flex;flex-direction:column;gap:14px}
@@ -167,6 +171,7 @@ a.btn{text-decoration:none;display:inline-block}
 
   <nav class="tabs" role="tablist" aria-label="Seções">
     <button class="tab" role="tab" data-tab="prospeccao">Prospecção</button>
+    <button class="tab" role="tab" data-tab="previas">Prévias <span class="badge" id="pvBadge" hidden></span></button>
     <button class="tab" role="tab" data-tab="clientes">Clientes</button>
     <button class="tab" role="tab" data-tab="financas">Finanças</button>
     <button class="tab" role="tab" data-tab="ajuda">Como funciona</button>
@@ -184,6 +189,14 @@ a.btn{text-decoration:none;display:inline-block}
     </section>
     <div class="status" id="status">Carregando…</div>
     <section class="list" id="list"></section>
+  </section>
+
+  <section class="view" id="v-previas" hidden>
+    <p class="sub">A Start pede a prévia no cartão da empresa. A gente faz, cola o link aqui e ela já pega pronta pra mandar.</p>
+    <div class="secth"><h2>⏳ Pra fazer</h2><span class="meta">mais antigas primeiro</span></div>
+    <section class="list" id="pvTodo"></section>
+    <div class="secth"><h2>✅ Prontas</h2><span class="meta">é só copiar o link e mandar</span></div>
+    <section class="list" id="pvDone"></section>
   </section>
 
   <section class="view" id="v-clientes" hidden>
@@ -214,6 +227,7 @@ a.btn{text-decoration:none;display:inline-block}
         <li><b>Cada empresa ganha uma nota</b>, tipo nota de prova: 🔥 <b>Quente</b> precisa muito, chame primeiro · <b>Morna</b> talvez precise · <b>Fria</b> precisa pouco.</li>
         <li><b>Cada empresa fica num serviço</b> (Site, Catálogo, Aplicativo, Gestão ou Automação). Toque no serviço lá em cima pra ver só as empresas dele.</li>
         <li><b>WhatsApp</b> abre a conversa já com a mensagem pronta. Depois, <b>Montar proposta</b> gera a proposta do serviço (texto ou PDF) com o que está incluso, prazo e valor.</li>
+        <li><b>✨ Prévias</b>: toque em <b>Pedir prévia</b> na empresa que vai abordar. Ela vai pra aba <b>Prévias</b>; quando ficar pronta, o link aparece lá pra copiar e mandar.</li>
         <li><b>📝 Briefing</b>: na conversa, faça as perguntas e anote. Dá pra copiar as perguntas e mandar pra empresa responder.</li>
         <li><b>A proposta sai com 2 opções</b>: Alugado (mensalidade) e Fixo (paga uma vez), com a recomendada em destaque. O cliente escolhe.</li>
         <li><b>Vá mudando a etapa</b>: A abordar → Abordada → Em conversa → Proposta enviada → Fechou. Ao marcar a proposta como enviada, o retorno fica marcado pra 3 dias depois.</li>
