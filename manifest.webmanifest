@@ -1,6 +1,6 @@
 {
-  "name": "Prospecção Start",
-  "short_name": "Start",
+  "name": "Agência Start",
+  "short_name": "Agência Start",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

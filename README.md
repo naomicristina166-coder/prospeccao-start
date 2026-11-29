@@ -1,4 +1,4 @@
-# Prospecção Start
+# Agência Start
 
 App da Start pra encontrar empresas, abordar e acompanhar clientes e finanças.
 Funciona no navegador e instala no celular, tablet e notebook (sem loja de apps).
