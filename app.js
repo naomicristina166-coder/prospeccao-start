@@ -124,7 +124,7 @@ function openForm(l){
   $('formTitle').textContent = l ? l.name : 'Nova empresa';
   $('f_name').value = l?.name || ''; $('f_niche').value = l?.niche || ''; $('f_city').value = l?.city || '';
   $('f_ig').value = l?.ig || ''; $('f_wa').value = l?.wa || ''; $('f_site').value = l?.site || '';
-  $('f_owner').value = l?.owner || 'Naomi'; $('f_size').value = l?.size || ''; $('f_stage').value = l?.stage || 'Encontrada'; $('f_next').value = l?.next || '';
+  $('f_owner').value = l?.owner || 'Start'; $('f_size').value = l?.size || ''; $('f_stage').value = l?.stage || 'Encontrada'; $('f_next').value = l?.next || '';
   $('f_praise').value = l?.praise || ''; $('f_notes').value = l?.notes || '';
   for (const [k] of SIGNALS) $('s_' + k).checked = !!(l?.signals || {})[k];
   $('delBtn').hidden = !l; $('delAsk').hidden = true;
