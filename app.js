@@ -369,7 +369,7 @@ function mkHTML(l){
   const m = mk(l), i = l.identidade || {};
   if (m.status === 'pedido') return `<div class="mkwait">⏳ <b>Puxando o briefing…</b> Pedido feito em ${esc(new Date(m.pedidoEm || Date.now()).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }))}. O robô puxa toda manhã, junto com a busca de empresas. Pra ter na hora, a Naomi pede ao Claude: <i>“puxa os briefings da marca pedidos”</i>. O resultado aparece aqui sozinho.</div>`;
   if (m.status === 'erro') return `<div class="mkwait miss">⚠️ Não deu pra puxar: ${esc(m.erro || 'não achei informações públicas')}. Dá pra preencher à mão na ficha e no 📝 Briefing.</div>`;
-  if (m.status !== 'pronto') return `<div class="empty">Ainda sem briefing da marca. Toque em <b>🔎 Puxar briefing da marca</b>.</div>`;
+  if (m.status !== 'pronto') return `<div class="empty">Ainda sem briefing da marca. O robô completa as empresas antigas aos poucos, toda manhã. Pra passar na frente, toque em <b>🔎 Puxar briefing da marca</b>.</div>`;
   const ul = a => `<ul>${mkList(a).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
   const block = (t, v) => v && mkList(v).length ? `<div class="mkb"><h4>${t}</h4>${Array.isArray(v) ? ul(v) : `<p>${esc(v)}</p>`}</div>` : '';
   const ch = m.canais || {};
