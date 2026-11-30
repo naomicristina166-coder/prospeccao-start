@@ -347,7 +347,7 @@ const briefCount = l => Object.keys(l.briefing || {}).length;
 
 /* ================= briefing da marca (automático) =================
    1. A Start toca em "🔎 Puxar briefing da marca" → o pedido fica salvo na empresa (marca.status = 'pedido').
-   2. O robô (Claude) passa de hora em hora, lê os pedidos, pesquisa site, Instagram, iFood, Google…
+   2. O robô (Claude) passa toda manhã (ou na hora, quando a Naomi pede), lê os pedidos, pesquisa site, Instagram, iFood, Google…
       e grava o briefing na própria empresa (marca.status = 'pronto') + a identidade visual.
    3. O app atualiza sozinho (tempo real) e a proposta passa a usar o briefing. */
 const mk = l => l.marca || {};
@@ -359,13 +359,13 @@ function mkButton(l){
 }
 async function askBrand(l, quiet){
   const marca = { ...mk(l), status: 'pedido', pedidoEm: Date.now(), erro: '' };
-  try { await col.doc(l.id).update({ marca, updated: Date.now() }); if (!quiet) toast('Pedido feito ✓ O briefing chega em até 1 hora'); return true; }
+  try { await col.doc(l.id).update({ marca, updated: Date.now() }); if (!quiet) toast('Pedido feito ✓ O robô puxa amanhã cedo (ou na hora, se a Naomi pedir ao Claude)'); return true; }
   catch { toast('Não consegui pedir o briefing.'); return false; }
 }
 const mkList = a => (Array.isArray(a) ? a : String(a || '').split('\n')).map(x => String(x).trim()).filter(Boolean);
 function mkHTML(l){
   const m = mk(l), i = l.identidade || {};
-  if (m.status === 'pedido') return `<div class="mkwait">⏳ <b>Puxando o briefing…</b> Pedido feito em ${esc(new Date(m.pedidoEm || Date.now()).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }))}. O robô passa de hora em hora (das 8h às 20h) e o resultado aparece aqui sozinho.</div>`;
+  if (m.status === 'pedido') return `<div class="mkwait">⏳ <b>Puxando o briefing…</b> Pedido feito em ${esc(new Date(m.pedidoEm || Date.now()).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }))}. O robô puxa toda manhã, junto com a busca de empresas. Pra ter na hora, a Naomi pede ao Claude: <i>“puxa os briefings da marca pedidos”</i>. O resultado aparece aqui sozinho.</div>`;
   if (m.status === 'erro') return `<div class="mkwait miss">⚠️ Não deu pra puxar: ${esc(m.erro || 'não achei informações públicas')}. Dá pra preencher à mão na ficha e no 📝 Briefing.</div>`;
   if (m.status !== 'pronto') return `<div class="empty">Ainda sem briefing da marca. Toque em <b>🔎 Puxar briefing da marca</b>.</div>`;
   const ul = a => `<ul>${mkList(a).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
