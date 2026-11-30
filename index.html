@@ -127,6 +127,12 @@ a.btn{text-decoration:none;display:inline-block}
 .stg b{font-variant-numeric:tabular-nums;margin-left:3px}.stg.on{color:var(--ink);border-bottom-color:var(--accent)}
 .btn.wa{background:#1FAF55}
 .badge{display:inline-block;min-width:18px;background:var(--accent);color:#fff;border-radius:99px;font-size:11px;padding:1px 6px;margin-left:3px}
+.mkfi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:4px 0 10px}
+.mkhead{display:flex;gap:12px;align-items:center;margin-bottom:10px}.mkhead img{width:56px;height:56px;object-fit:contain;border-radius:10px;background:#fff}
+.mkres{font-size:15px;line-height:1.5;margin:0 0 10px}
+.mkb{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 8px}.mkb h4{margin:0 0 4px;font-size:13px}.mkb p,.mkb li{font-size:14px;line-height:1.45;margin:0}.mkb ul{margin:0;padding-left:18px}
+.mkb a{color:var(--accent)}
+.mkwait{border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px;line-height:1.5}.mkwait.miss{border-color:#a16207;background:rgba(161,98,7,.12)}
 .idbox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:4px 0 12px}.idbox summary{cursor:pointer;font-weight:600}
 .idbox .hint{font-size:12px;color:var(--muted);margin:6px 0 10px}
 .swatches{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.sw{width:26px;height:26px;border-radius:7px;border:1px solid rgba(255,255,255,.25)}
@@ -234,6 +240,7 @@ a.btn{text-decoration:none;display:inline-block}
         <li><b>Cada empresa fica num serviço</b> (Site, Catálogo, Aplicativo, Gestão ou Automação). Toque no serviço lá em cima pra ver só as empresas dele.</li>
         <li><b>WhatsApp</b> abre a conversa já com a mensagem pronta. Depois, <b>Montar proposta</b> gera a proposta do serviço (texto ou PDF) com o que está incluso, prazo e valor.</li>
         <li><b>✨ Prévias</b>: toque em <b>Pedir prévia</b> na empresa que vai abordar. Ela vai pra aba <b>Prévias</b>; quando ficar pronta, o link aparece lá pra copiar e mandar.</li>
+        <li><b>🔎 Briefing da marca</b>: toque em <b>Puxar briefing da marca</b> e o robô pesquisa a empresa sozinho (site, Instagram, iFood, Google): o que vende, pra quem, tom de voz, logo, cores, fontes e o que falta no digital dela. Chega em até 1 hora (das 8h às 20h), fica salvo na empresa e a proposta já sai personalizada com ele. Ao pedir uma prévia, o briefing da marca é pedido junto.</li>
         <li><b>📝 Briefing</b>: na conversa, faça as perguntas e anote. Dá pra copiar as perguntas e mandar pra empresa responder.</li>
         <li><b>A proposta sai com 2 opções</b>: Alugado (mensalidade) e Fixo (paga uma vez), com a recomendada em destaque. O cliente escolhe.</li>
         <li><b>Vá mudando a etapa</b>: A abordar → Abordada → Em conversa → Proposta enviada → Fechou. Ao marcar a proposta como enviada, o retorno fica marcado pra 3 dias depois.</li>
@@ -309,6 +316,7 @@ a.btn{text-decoration:none;display:inline-block}
       <div class="field"><label for="f_next">Data de retorno</label><input id="f_next" type="date"></div>
     </div>
     <div class="field"><label for="f_why">O que falta pra ela (aparece no cartão)</label><input id="f_why" placeholder="Ex.: Sem site; pedidos só pelo WhatsApp"></div>
+    <div class="mkfi" id="f_marca"></div>
     <details class="idbox" id="idbox"><summary>🎨 Identidade visual da marca <span class="status" id="idStatus"></span></summary>
       <p class="hint">O robô preenche sozinho quando acha (site e Instagram). Dá pra completar à mão.</p>
       <div class="field"><label for="f_idLogo">Link do logo</label><input id="f_idLogo" inputmode="url" placeholder="https://…/logo.png"></div>
@@ -338,6 +346,18 @@ a.btn{text-decoration:none;display:inline-block}
     <button class="btn ghost sm" type="button" id="br_copy">Copiar perguntas pra mandar pra empresa</button>
     <div id="br_fields" style="display:flex;flex-direction:column;gap:12px"></div>
     <div class="row"><button class="btn" type="button" id="br_save">Salvar briefing</button></div>
+  </div>
+</div>
+<!-- BRIEFING DA MARCA -->
+<div class="sheet" id="mksheet" hidden>
+  <div class="panel" aria-label="Briefing da marca">
+    <div class="row between"><h2 id="mk_title">Briefing da marca</h2><button type="button" class="btn ghost sm" data-close="mksheet">Fechar</button></div>
+    <div id="mk_body"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" type="button" id="mk_prop">📄 Montar proposta com esse briefing</button>
+      <button class="btn ghost" type="button" id="mk_copy">Copiar briefing</button>
+      <button class="btn ghost" type="button" id="mk_ask">🔄 Atualizar briefing</button>
+    </div>
   </div>
 </div>
 <!-- PROPOSTA -->

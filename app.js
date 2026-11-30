@@ -143,6 +143,7 @@ function card(l){
     <div class="row">
       ${pv(l).status === 'pronta' ? `<button class="btn sm" data-pvcopy="${esc(l.id)}">✅ Copiar link da prévia</button>` : pv(l).status === 'pedida' ? '<span class="pill wait">⏳ Prévia pedida</span>' : `<button class="btn sm" data-pvask="${esc(l.id)}">✨ Pedir prévia</button>`}
       <button class="btn ghost sm" data-prop="${esc(l.id)}">📄 ${l.proposal ? 'Ver proposta' : 'Proposta'}</button>
+      ${mkButton(l)}
       <button class="btn ghost sm" data-brief="${esc(l.id)}">📝 Briefing${briefCount(l) ? ' ✓' : ''}</button>
       <button class="btn ghost sm" data-edit="${esc(l.id)}">Ficha</button>
       ${l.stage === 'Fechou' && !CLIENTS.some(c => c.leadId === l.id) ? `<button class="btn ghost sm" data-toclient="${esc(l.id)}">Virar cliente</button>` : ''}
@@ -166,6 +167,7 @@ function openForm(l){
   $('f_idLogo').value = idt.logo || ''; $('f_idCores').value = (idt.cores || []).join(', '); $('f_idFontes').value = idt.fontes || '';
   $('f_idEstilo').value = idt.estilo || ''; $('f_idFotos').value = (idt.fotos || []).join('\n'); $('f_idOnde').value = idt.onde || '';
   $('idbox').open = false; drawSwatches();
+  $('f_marca').innerHTML = l ? fichaBrand(l) : '<span class="meta">Salve a empresa pra puxar o briefing da marca.</span>';
   $('f_why').value = l?.why || ''; $('f_praise').value = l?.praise || ''; $('f_notes').value = l?.notes || '';
   for (const [k] of SIGNALS) $('s_' + k).checked = !!(l?.signals || {})[k];
   $('delBtn').hidden = !l; $('delAsk').hidden = true;
@@ -247,7 +249,7 @@ function renderPreviews(){
     const rows = [['Serviço', `${S.icon} ${S.long}`], ['Nicho', l.niche], ['Cidade', l.city], ['Porte', l.size], ['O que falta', l.why], ['Elogio', l.praise], ['Instagram', ig ? '@' + ig : ''], ['WhatsApp', l.wa], ['Site atual', l.site], ['Cores e logo', b(l).logo], ['O que vende', b(l).oque], ['Diferencial', b(l).dif], ['Referências', b(l).refs], ['Obs. pra prévia', pv(l).note]].filter(r => r[1]);
     const i = l.identidade || {};
     const idBox = hasId(l)
-      ? `<div class="pvid">${i.logo ? `<img src="${esc(i.logo)}" alt="Logo" loading="lazy" referrerpolicy="no-referrer">` : ''}<div class="swatches">${swatchHTML(i.cores)}</div><span>${esc([(i.cores || []).join(' '), i.fontes, i.estilo].filter(Boolean).join(' · '))}</span>${(i.fotos || []).length ? `<small>📷 ${i.fotos.length} foto(s) separada(s)${i.onde ? ' · de ' + esc(i.onde) : ''}</small>` : (i.onde ? `<small>De ${esc(i.onde)}</small>` : '')}</div>`
+      ? `<div class="pvid">${i.logo ? `<img src="${esc(i.logo)}" alt="Logo" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<div class="swatches">${swatchHTML(i.cores)}</div><span>${esc([(i.cores || []).join(' '), i.fontes, i.estilo].filter(Boolean).join(' · '))}</span>${(i.fotos || []).length ? `<small>📷 ${i.fotos.length} foto(s) separada(s)${i.onde ? ' · de ' + esc(i.onde) : ''}</small>` : (i.onde ? `<small>De ${esc(i.onde)}</small>` : '')}</div>`
       : `<div class="pvid miss">🎨 Ainda sem identidade visual. O Claude puxa do site e do Instagram antes de fazer a prévia.</div>`;
     return idBox + `<div class="pvdet">${rows.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>`;
   };
@@ -279,7 +281,10 @@ document.addEventListener('click', async e => {
   if (t.dataset.pvask !== undefined && t.hasAttribute('data-pvask')) {
     const note = prompt('Algum detalhe pra prévia? (opcional)\nEx.: destacar os bolos de pote, usar o rosa do logo', pv(l).note || '');
     if (note === null) return;
-    if (await setPreview(l, { status: 'pedida', requestedAt: Date.now(), note: note.trim() })) toast('Prévia pedida ✓ Está na aba Prévias');
+    if (await setPreview(l, { status: 'pedida', requestedAt: Date.now(), note: note.trim() })) {
+      if (!mk(l).status || mk(l).status === 'erro') await askBrand(l, true);
+      toast('Prévia pedida ✓ Está na aba Prévias');
+    }
   }
   if (t.hasAttribute('data-pvready')) {
     const inp = document.querySelector(`[data-pvurl="${CSS.escape(id)}"]`), url = (inp && inp.value.trim()) || '';
@@ -339,6 +344,79 @@ $('br_copy').onclick = async () => {
 };
 const briefCount = l => Object.keys(l.briefing || {}).length;
 
+
+/* ================= briefing da marca (automático) =================
+   1. A Start toca em "🔎 Puxar briefing da marca" → o pedido fica salvo na empresa (marca.status = 'pedido').
+   2. O robô (Claude) passa de hora em hora, lê os pedidos, pesquisa site, Instagram, iFood, Google…
+      e grava o briefing na própria empresa (marca.status = 'pronto') + a identidade visual.
+   3. O app atualiza sozinho (tempo real) e a proposta passa a usar o briefing. */
+const mk = l => l.marca || {};
+function mkButton(l){
+  const s = mk(l).status, id = esc(l.id);
+  if (s === 'pronto') return `<button class="btn ghost sm" data-mkview="${id}">🔎 Briefing da marca ✓</button>`;
+  if (s === 'pedido') return `<button class="btn ghost sm" data-mkview="${id}">⏳ Puxando briefing…</button>`;
+  return `<button class="btn ghost sm" data-mkask="${id}">🔎 Puxar briefing da marca</button>`;
+}
+async function askBrand(l, quiet){
+  const marca = { ...mk(l), status: 'pedido', pedidoEm: Date.now(), erro: '' };
+  try { await col.doc(l.id).update({ marca, updated: Date.now() }); if (!quiet) toast('Pedido feito ✓ O briefing chega em até 1 hora'); return true; }
+  catch { toast('Não consegui pedir o briefing.'); return false; }
+}
+const mkList = a => (Array.isArray(a) ? a : String(a || '').split('\n')).map(x => String(x).trim()).filter(Boolean);
+function mkHTML(l){
+  const m = mk(l), i = l.identidade || {};
+  if (m.status === 'pedido') return `<div class="mkwait">⏳ <b>Puxando o briefing…</b> Pedido feito em ${esc(new Date(m.pedidoEm || Date.now()).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }))}. O robô passa de hora em hora (das 8h às 20h) e o resultado aparece aqui sozinho.</div>`;
+  if (m.status === 'erro') return `<div class="mkwait miss">⚠️ Não deu pra puxar: ${esc(m.erro || 'não achei informações públicas')}. Dá pra preencher à mão na ficha e no 📝 Briefing.</div>`;
+  if (m.status !== 'pronto') return `<div class="empty">Ainda sem briefing da marca. Toque em <b>🔎 Puxar briefing da marca</b>.</div>`;
+  const ul = a => `<ul>${mkList(a).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  const block = (t, v) => v && mkList(v).length ? `<div class="mkb"><h4>${t}</h4>${Array.isArray(v) ? ul(v) : `<p>${esc(v)}</p>`}</div>` : '';
+  const ch = m.canais || {};
+  const links = [['Site', ch.site], ['Instagram', ch.instagram], ['WhatsApp', ch.whatsapp], ...mkList(ch.outros).map(u => ['Outro', u])].filter(x => x[1]);
+  const idParts = [(i.cores || []).join(' '), i.fontes, i.estilo].filter(Boolean).join(' · ');
+  return `<div class="mkhead">${i.logo ? `<img src="${esc(i.logo)}" alt="Logo" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<div><b>${esc(l.name)}</b><div class="meta">${esc([m.segmento, l.city].filter(Boolean).join(' · '))}</div><div class="swatches">${swatchHTML(i.cores)}</div></div></div>
+    ${m.resumo ? `<p class="mkres">${esc(m.resumo)}</p>` : ''}
+    ${block('🛍️ Serviços e produtos', m.oferta)}
+    ${block('🎯 Público', m.publico)}
+    ${block('🗣️ Tom de voz', m.tom)}
+    ${idParts ? block('🎨 Identidade visual', idParts) : block('🎨 Identidade visual', 'Não achei cores e fontes confirmadas. Completar na ficha.')}
+    <div class="grid2">${block('✅ O que já tem', m.temHoje)}${block('❌ O que falta na presença digital', m.falta)}</div>
+    ${block('💡 O que propor', m.oportunidade)}
+    ${links.length ? `<div class="mkb"><h4>🔗 Canais</h4><p>${links.map(([k, u]) => /^https?:\/\//.test(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(k)}</a>` : `${esc(k)}: ${esc(u)}`).join(' · ')}</p></div>` : ''}
+    <p class="meta" style="font-size:12px">Puxado em ${esc(new Date(m.prontoEm || Date.now()).toLocaleDateString('pt-BR'))}${mkList(m.fontes).length ? ` · fontes: ${mkList(m.fontes).slice(0, 4).map((u, n) => `<a href="${esc(u)}" target="_blank" rel="noopener">${n + 1}</a>`).join(' ')}` : ''}</p>`;
+}
+let mkLead = null;
+function openBrand(l){
+  mkLead = l; $('mk_title').textContent = 'Briefing da marca · ' + l.name;
+  $('mk_body').innerHTML = mkHTML(l);
+  const s = mk(l).status;
+  $('mk_ask').textContent = s === 'pronto' || s === 'erro' ? '🔄 Atualizar briefing' : '🔎 Puxar briefing da marca';
+  $('mk_ask').hidden = s === 'pedido'; $('mk_prop').hidden = s !== 'pronto'; $('mk_copy').hidden = s !== 'pronto';
+  $('mksheet').hidden = false;
+}
+function mkText(l){
+  const m = mk(l), i = l.identidade || {}, li = a => mkList(a).map(x => '• ' + x).join('\n');
+  return [`Briefing da marca · ${l.name}`, m.segmento && `Segmento: ${m.segmento}`, m.resumo, '', mkList(m.oferta).length && `Serviços/produtos:\n${li(m.oferta)}`, m.publico && `Público: ${m.publico}`, m.tom && `Tom de voz: ${m.tom}`,
+    `Identidade: ${[i.logo && 'logo ' + i.logo, (i.cores || []).join(' '), i.fontes, i.estilo].filter(Boolean).join(' · ') || 'a confirmar'}`,
+    mkList(m.temHoje).length && `Já tem:\n${li(m.temHoje)}`, mkList(m.falta).length && `Falta:\n${li(m.falta)}`, m.oportunidade && `O que propor: ${m.oportunidade}`].filter(x => x !== false && x !== undefined && x !== '').join('\n');
+}
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-mkask],[data-mkview]'); if (!t) return;
+  const l = LEADS.find(x => x.id === (t.dataset.mkask || t.dataset.mkview)); if (!l) return;
+  if (t.hasAttribute('data-mkask')) await askBrand(l); else openBrand(l);
+});
+$('mk_ask').onclick = async () => { if (mkLead && await askBrand(mkLead)) { $('mksheet').hidden = true; } };
+$('mk_prop').onclick = () => { const l = mkLead && LEADS.find(x => x.id === mkLead.id); if (!l) return; $('mksheet').hidden = true; openProp(l); };
+$('mk_copy').onclick = async () => { try { await navigator.clipboard.writeText(mkText(mkLead)); toast('Briefing copiado'); } catch { toast('Não consegui copiar'); } };
+function refreshBrandViews(){
+  if (mkLead && !$('mksheet').hidden) { const l = LEADS.find(x => x.id === mkLead.id); if (l) openBrand(l); }
+  if (editing && !$('sheet').hidden) { const l = LEADS.find(x => x.id === editing.id); if (l) $('f_marca').innerHTML = fichaBrand(l); }
+}
+function fichaBrand(l){
+  const s = mk(l).status, id = esc(l.id);
+  const txt = s === 'pronto' ? `✅ Pronto em ${esc(new Date(mk(l).prontoEm || Date.now()).toLocaleDateString('pt-BR'))}${mk(l).segmento ? ' · ' + esc(mk(l).segmento) : ''}` : s === 'pedido' ? '⏳ Puxando… aparece aqui sozinho' : s === 'erro' ? '⚠️ Não deu pra puxar' : 'Ainda não puxado';
+  return `<div class="row between"><span><b>🔎 Briefing da marca</b><br><span class="meta">${txt}</span></span>${s === 'pronto' || s === 'pedido' || s === 'erro' ? `<button type="button" class="btn ghost sm" data-mkview="${id}">Ver</button>` : `<button type="button" class="btn sm" data-mkask="${id}">Puxar</button>`}</div>`;
+}
+
 /* ================= proposta: duas opções (alugado e fixo), com a recomendada em destaque ================= */
 function recommend(l){
   const v = String((l.briefing || {}).verba || '').toLowerCase();
@@ -376,25 +454,32 @@ function optRent(p){ return p.rentMo !== '' ? `${p.rentIn !== '' && p.rentIn > 0
 function optFix(p){ return p.fixVal !== '' ? `${BRL(p.fixVal)} (pagamento único)${p.fixMo !== '' && p.fixMo > 0 ? ` + ${BRL(p.fixMo)}/mês de hospedagem e manutenção` : ''}` : 'a combinar'; }
 const RENT_PERKS = 'Atualizações, suporte, hospedagem e domínio incluídos. Sem fidelidade longa.';
 const FIX_PERKS = 'O projeto é de vocês. Atualizações e mudanças futuras são cobradas à parte.';
+/* o que a proposta usa do briefing da marca: o que falta, a abertura e os resultados escritos pra essa empresa */
+function propBrand(l){
+  const m = mk(l), ok = m.status === 'pronto';
+  const dores = ok && mkList(m.falta).length ? mkList(m.falta) : why(l.signals || {}).map(x => x.charAt(0).toUpperCase() + x.slice(1));
+  return { ok, dores, abertura: ok ? (m.abertura || '') : '', ganhos: ok && mkList(m.ganhos).length ? mkList(m.ganhos) : null, tem: ok ? mkList(m.temHoje) : [] };
+}
 function propText(l, p){
-  const S = SERVICES[p.service], dores = why(l.signals || {});
+  const S = SERVICES[p.service], B = propBrand(l), dores = B.dores;
   const extras = p.extra ? p.extra.split('\n').map(x => x.trim()).filter(Boolean) : [];
   const star = k => p.rec === k ? ' ⭐ recomendada pra vocês' : '';
   return [
     `*Proposta Start · ${S.long}*`,
     `Para: ${l.name}${l.city ? ' (' + l.city + ')' : ''}`,
+    ...(B.abertura ? ['', B.abertura] : []),
     '',
     '*O que a gente viu*',
-    ...(dores.length ? dores.map(x => '• ' + x.charAt(0).toUpperCase() + x.slice(1)) : ['• Dá pra vender mais com uma presença digital mais forte']),
+    ...(dores.length ? dores.map(x => '• ' + x) : ['• Dá pra vender mais com uma presença digital mais forte']),
     '',
     '*A solução*',
-    `Criar ${S.pitch}.`,
+    `Criar ${S.pitch}${B.ok ? ', com a identidade visual de vocês (logo, cores e o jeito de falar com os seus clientes)' : ''}.`,
     '',
     '*O que está incluso*',
     ...p.items.map(x => '✓ ' + x), ...extras.map(x => '✓ ' + x),
     '',
     '*Resultados esperados*',
-    ...S.gains.map(x => '• ' + x),
+    ...(B.ganhos || S.gains).map(x => '• ' + x),
     '',
     `*Prazo:* ${p.days} dias úteis após a aprovação e o envio do material (logo, fotos e textos)`,
     '',
@@ -427,7 +512,8 @@ $('pr_copy').onclick = async () => { try { await navigator.clipboard.writeText($
 $('pr_wa').onclick = () => { const u = propLead && waLink(propLead, $('pr_preview').textContent); if (u) window.open(u, '_blank', 'noopener'); else toast('Essa empresa não tem WhatsApp na ficha'); };
 $('pr_pdf').onclick = () => {
   if (!propLead) return;
-  const l = propLead, p = propData(), S = SERVICES[p.service], dores = why(l.signals || {});
+  const l = propLead, p = propData(), S = SERVICES[p.service], B = propBrand(l), dores = B.dores, I = l.identidade || {};
+  const brandC = (I.cores || []).find(c => /^#[0-9A-Fa-f]{6}$/.test(c) && !/^#(F{6}|0{6})$/i.test(c)) || '#E0141E';
   const extras = p.extra ? p.extra.split('\n').map(x => x.trim()).filter(Boolean) : [];
   const li = a => a.map(x => `<li>${esc(x)}</li>`).join('');
   const opt = (k, title, price, perks) => `<div class="opt${p.rec === k ? ' rec' : ''}">${p.rec === k ? '<div class="tag">Recomendada pra vocês</div>' : ''}<div class="ot">${title}</div><div class="op">${esc(price)}</div><div class="ok">${esc(perks)}</div></div>`;
@@ -439,15 +525,18 @@ $('pr_pdf').onclick = () => {
     .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}.opt{border:1px solid #ddd;border-radius:12px;padding:14px 16px;position:relative}
     .opt.rec{border:2px solid #E0141E}.tag{position:absolute;top:-11px;left:14px;background:#E0141E;color:#fff;font-size:9pt;font-weight:700;border-radius:99px;padding:2px 10px}
     .ot{font-weight:700;font-size:13pt}.op{font-size:14pt;font-weight:700;margin:6px 0}.ok{font-size:10.5pt;color:#555}
+    .client{display:flex;gap:14px;align-items:center;margin-top:16px;padding:14px 16px;border-left:5px solid ${brandC};background:#fafafa;border-radius:10px}.client img{width:56px;height:56px;object-fit:contain;border-radius:10px;background:#fff;border:1px solid #eee}
     footer{margin-top:26px;font-size:10pt;color:#666;border-top:1px solid #eee;padding-top:10px}.btn{position:fixed;right:16px;top:16px;background:#E0141E;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}
     @media print{.btn{display:none}header,.tag{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
   </style></head><body>
   <button class="btn" onclick="print()">Salvar em PDF</button>
   <header><div class="k">Start · marketing e tecnologia</div><h1>Proposta · ${esc(S.long)}</h1><div>Para <b>${esc(l.name)}</b>${l.city ? ' · ' + esc(l.city) : ''} · ${new Date().toLocaleDateString('pt-BR')}</div></header>
-  <h2>O que a gente viu</h2><ul>${li(dores.length ? dores.map(x => x.charAt(0).toUpperCase() + x.slice(1)) : ['Dá pra vender mais com uma presença digital mais forte'])}</ul>
-  <h2>A solução</h2><p>Criar ${esc(S.pitch)}.</p>
+  ${B.ok ? `<div class="client">${I.logo ? `<img src="${esc(I.logo)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<div>${B.abertura ? esc(B.abertura) : 'Proposta feita a partir do que vimos da ' + esc(l.name) + '.'}</div></div>` : ''}
+  <h2>O que a gente viu</h2><ul>${li(dores.length ? dores : ['Dá pra vender mais com uma presença digital mais forte'])}</ul>
+  ${B.tem.length ? `<h2>O que vocês já têm (e a gente aproveita)</h2><ul>${li(B.tem)}</ul>` : ''}
+  <h2>A solução</h2><p>Criar ${esc(S.pitch)}${B.ok ? ', com a identidade visual de vocês' : ''}.</p>
   <h2>O que está incluso</h2><ul>${li([...p.items, ...extras])}</ul>
-  <h2>Resultados esperados</h2><ul>${li(S.gains)}</ul>
+  <h2>Resultados esperados</h2><ul>${li(B.ganhos || S.gains)}</ul>
   <h2>Investimento: escolha a opção que fica melhor pra vocês</h2>
   <div class="opts">${opt('mensal', 'Opção 1 · Alugado', optRent(p), RENT_PERKS)}${opt('fixo', 'Opção 2 · Fixo', optFix(p), FIX_PERKS)}</div>
   <p><b>Prazo:</b> ${p.days} dias úteis após a aprovação e o envio do material (logo, fotos e textos). <b>Validade:</b> ${p.valid} dias.</p>
@@ -629,7 +718,7 @@ function startData(){
   col.onSnapshot(snap => {
     LEADS = snap.docs.map(d => ({ id: d.id, ...(d.data() || {}) }));
     $('status').textContent = LEADS.length ? `${LEADS.length} ${LEADS.length === 1 ? 'empresa' : 'empresas'} · atualiza sozinho pras duas` : '';
-    render(); renderPreviews();
+    render(); renderPreviews(); refreshBrandViews();
   }, () => { $('status').textContent = 'Não consegui carregar. Confira a internet e recarregue.'; });
   ccol.onSnapshot(s => { CLIENTS = s.docs.map(d => ({ id: d.id, ...(d.data() || {}) })); render(); renderClients(); renderFin(); });
   pcol.onSnapshot(s => { PAYS = s.docs.map(d => ({ id: d.id, ...(d.data() || {}) })); renderClients(); renderFin(); });
