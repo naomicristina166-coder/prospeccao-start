@@ -133,6 +133,15 @@ a.btn{text-decoration:none;display:inline-block}
 .mkb{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 8px}.mkb h4{margin:0 0 4px;font-size:13px}.mkb p,.mkb li{font-size:14px;line-height:1.45;margin:0}.mkb ul{margin:0;padding-left:18px}
 .mkb a{color:var(--accent)}
 .mkwait{border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px;line-height:1.5}.mkwait.miss{border-color:#a16207;background:rgba(161,98,7,.12)}
+.rnalert{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:rgba(224,20,30,.12);border:1px solid rgba(224,20,30,.5);font-size:14px}.rnalert a{color:var(--accent);font-weight:700}
+.stat.hi{border-color:var(--accent)}.stat.warn{border-color:#ef4444;background:rgba(239,68,68,.1)}
+.card.rn.late{border-color:#ef4444}.card.rn.soon{border-color:#d97706}
+.pill.bad{background:rgba(239,68,68,.18);color:#fca5a5}
+tr.tot td{font-weight:700;border-top:2px solid var(--line)}
+.hl{background:rgba(224,20,30,.08);border-left:3px solid var(--accent);border-radius:8px;padding:8px 12px;font-size:13px;margin:6px 0 12px}
+.rnhead,.rnrow{display:grid;grid-template-columns:1.2fr 1.6fr 1.1fr .9fr 1fr auto;gap:6px;align-items:center}.rnhead{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.rnrow{margin-bottom:6px}.rnrow input,.rnrow select{min-width:0;padding:8px;font-size:13px}
+@media (max-width:640px){.rnhead{display:none}.rnrow{grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;padding:8px}.rnrow [data-rf="desc"]{grid-column:1/-1}}
 .idbox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:4px 0 12px}.idbox summary{cursor:pointer;font-weight:600}
 .idbox .hint{font-size:12px;color:var(--muted);margin:6px 0 10px}
 .swatches{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.sw{width:26px;height:26px;border-radius:7px;border:1px solid rgba(255,255,255,.25)}
@@ -185,9 +194,11 @@ a.btn{text-decoration:none;display:inline-block}
     <button class="tab" role="tab" data-tab="prospeccao">Prospecção</button>
     <button class="tab" role="tab" data-tab="previas">Prévias <span class="badge" id="pvBadge" hidden></span></button>
     <button class="tab" role="tab" data-tab="clientes">Clientes</button>
+    <button class="tab" role="tab" data-tab="vencimentos">Vencimentos <span class="badge" id="rnBadge" hidden></span></button>
     <button class="tab" role="tab" data-tab="financas">Finanças</button>
     <button class="tab" role="tab" data-tab="ajuda">Como funciona</button>
   </nav>
+  <div class="rnalert" id="rnAlert" hidden></div>
 
   <section class="view" id="v-prospeccao">
     <div class="secth"><p class="sub">Escolha o serviço, chame a empresa e mande a proposta.</p><button class="btn" id="newBtn">+ Nova empresa</button></div>
@@ -212,21 +223,32 @@ a.btn{text-decoration:none;display:inline-block}
   </section>
 
   <section class="view" id="v-clientes" hidden>
-    <div class="secth"><p class="sub">Quem já fechou. Mensalidade (site ou app alugado) de um lado, projeto fixo do outro. No fixo, cada atualização ou serviço novo entra como serviço extra.</p><button class="btn" id="newClient">+ Novo cliente</button></div>
+    <div class="secth"><p class="sub">Quem já fechou. Ao marcar uma empresa como <b>Fechado</b> na Prospecção, a ficha de cliente abre sozinha. Alugados de um lado, vendidos do outro.</p><button class="btn" id="newClient">+ Novo cliente</button></div>
     <section class="stats" id="cstats" aria-label="Resumo de clientes"></section>
-    <div class="secth"><h2>Mensalidade</h2><span class="meta">site alugado, app alugado e outros planos mensais</span></div>
+    <div class="secth"><h2>Alugados</h2><span class="meta">entrada + mensalidade</span></div>
     <section class="list" id="clMensal"></section>
-    <div class="secth"><h2>Projeto fixo</h2><span class="meta">pagou uma vez; extras cobrados à parte</span></div>
+    <div class="secth"><h2>Vendidos</h2><span class="meta">pagou o projeto; manutenção e extras à parte</span></div>
     <section class="list" id="clFixo"></section>
   </section>
 
+  <section class="view" id="v-vencimentos" hidden>
+    <p class="sub">Tudo que vence por cliente: fim do contrato, domínio, conta da Apple e outras renovações. O custo é sempre embutido no valor do cliente: cobre <b>antes</b> de vencer, pra nunca sair do bolso de vocês.</p>
+    <section class="stats" id="rnStats" aria-label="Resumo dos vencimentos"></section>
+    <div class="secth"><h2>O que vence</h2><div class="chips" id="rnRange"><button type="button" class="chip" data-rn="30">30 dias</button><button type="button" class="chip" data-rn="60">60 dias</button><button type="button" class="chip" data-rn="90">90 dias</button><button type="button" class="chip" data-rn="all">Todos</button></div></div>
+    <section class="list" id="rnList"></section>
+    <p class="meta" style="margin-top:14px">Os vencimentos de cada cliente ficam na ficha dele (aba Clientes › Abrir). Quando o cliente pagar e vocês renovarem, toque em <b>✅ Renovado</b>: a data pula pro ano seguinte e o valor entra no caixa da Start.</p>
+  </section>
+
   <section class="view" id="v-financas" hidden>
-    <div class="secth"><p class="sub">Tudo que entrou e o que falta receber, separado por mensalidade, projeto fixo e serviço extra.</p><button class="btn" id="newPay">+ Lançamento</button></div>
+    <div class="secth"><p class="sub">Tudo que entrou e como fica a divisão: primeiro sai o caixa da Start (10%, ou 15% nos clientes com app nas lojas), o resto é 50% pra cada sócia.</p><button class="btn" id="newPay">+ Lançamento</button></div>
     <section class="stats" id="fstats" aria-label="Resumo financeiro"></section>
-    <div class="secth"><h2>Últimos 6 meses</h2><div class="legend"><span><i style="background:var(--accent)"></i>Mensalidades</span><span><i style="background:#FF8A8E"></i>Projetos fixos</span><span><i style="background:var(--warm)"></i>Serviços extras</span></div></div>
+    <div class="secth"><h2 id="splitTitle">Divisão do mês</h2><select id="fMonth" aria-label="Mês" class="stage"></select></div>
+    <section class="stats" id="splitStats" aria-label="Divisão"></section>
+    <div class="tablewrap"><table class="table"><thead><tr><th>Cliente</th><th class="num">Entrou</th><th class="num">Caixa da Start</th><th class="num">Naomi (50%)</th><th class="num">Sócia (50%)</th></tr></thead><tbody id="splitTable"></tbody></table></div>
+    <div class="secth"><h2>Últimos 6 meses</h2><div class="legend"><span><i style="background:var(--accent)"></i>Mensalidades</span><span><i style="background:#FF8A8E"></i>Entradas e vendas</span><span><i style="background:var(--warm)"></i>Extras e renovações</span></div></div>
     <div class="bars" id="fbars"></div>
-    <div class="secth"><h2>Lançamentos</h2><select id="fMonth" aria-label="Mês" class="stage"></select></div>
-    <div class="tablewrap"><table class="table"><thead><tr><th>Data</th><th>Cliente</th><th>Tipo</th><th>Descrição</th><th class="num">Valor</th><th>Status</th><th></th></tr></thead><tbody id="ftable"></tbody></table></div>
+    <div class="secth"><h2>Lançamentos</h2><span class="meta">do mês escolhido acima</span></div>
+    <div class="tablewrap"><table class="table"><thead><tr><th>Data</th><th>Cliente</th><th>Tipo</th><th>Descrição</th><th class="num">Valor</th><th class="num">Caixa</th><th class="num">Naomi</th><th class="num">Sócia</th><th>Status</th><th></th></tr></thead><tbody id="ftable"></tbody></table></div>
   </section>
 
   <section class="view" id="v-ajuda" hidden>
@@ -243,8 +265,10 @@ a.btn{text-decoration:none;display:inline-block}
         <li><b>🔎 Briefing da marca</b>: toque em <b>Puxar briefing da marca</b> e o robô pesquisa a empresa sozinho (site, Instagram, iFood, Google): o que vende, pra quem, tom de voz, logo, cores, fontes e o que falta no digital dela. Fica pronto na manhã seguinte (ou na hora, se a Naomi pedir ao Claude), fica salvo na empresa e a proposta já sai personalizada com ele. Ao pedir uma prévia, o briefing da marca é pedido junto.</li>
         <li><b>📝 Briefing</b>: na conversa, faça as perguntas e anote. Dá pra copiar as perguntas e mandar pra empresa responder.</li>
         <li><b>A proposta sai com 2 opções</b>: Alugado (mensalidade) e Fixo (paga uma vez), com a recomendada em destaque. O cliente escolhe.</li>
-        <li><b>Vá mudando a etapa</b>: A abordar → Abordada → Em conversa → Proposta enviada → Fechou. Ao marcar a proposta como enviada, o retorno fica marcado pra 3 dias depois.</li>
-        <li><b>Quando fecha, vira cliente</b> (botão Virar cliente), e as abas Clientes e Finanças controlam quanto ela paga e quando.</li>
+        <li><b>Vá mudando a etapa</b>: A abordar → Abordada → Em negociação → Proposta enviada → <b>Fechado</b> (ou Perdido). Ao marcar a proposta como enviada, o retorno fica marcado pra 3 dias depois.</li>
+        <li><b>⭐ Fechou?</b> Marque <b>Fechado</b> e a ficha de cliente abre sozinha: escolha o plano (site, app pelo link, app nas lojas…), o modelo (alugado ou vendido), a entrada, a mensalidade e o início do contrato. A entrada já entra nas Finanças.</li>
+        <li><b>💰 Finanças 50/50</b>: de tudo que entra, primeiro sai o <b>caixa da Start</b> (10%, ou 15% no app nas lojas), que paga domínio, Apple etc. O resto é 50% pra cada sócia. A tela mostra por cliente e no total do mês. Renovação paga pelo cliente vai inteira pro caixa.</li>
+        <li><b>⏰ Vencimentos</b>: fim de contrato, domínio (R$ 40/ano), conta da Apple (US$ 99/ano) e outras renovações de cada cliente, com filtro de 30, 60 e 90 dias. Quando falta 30 dias, aparece um aviso pra cobrar. O botão <b>💬 Mensagem pro cliente</b> abre o WhatsApp com o texto pronto, e <b>✅ Renovado</b> pula a data pro ano seguinte.</li>
         
       </ul>
     </div>
@@ -263,16 +287,29 @@ a.btn{text-decoration:none;display:inline-block}
     <div class="row between"><h2 id="cTitle">Novo cliente</h2><button type="button" class="btn ghost sm" data-close="csheet">Fechar</button></div>
     <div class="field"><label for="c_name">Empresa</label><input id="c_name" required></div>
     <div class="grid2">
-      <div class="field"><label for="c_product">O que comprou</label><select id="c_product"><option>Site</option><option>Aplicativo</option><option>Catálogo online</option><option>Sistema de gestão</option><option>Automação</option><option>Outro</option></select></div>
-      <div class="field"><label for="c_model">Modelo</label><select id="c_model"><option value="mensal">Mensalidade (alugado)</option><option value="fixo">Fixo (paga uma vez)</option></select></div>
-      <div class="field" id="c_monthlyF"><label for="c_monthly">Valor da mensalidade (R$)</label><input id="c_monthly" type="number" min="0" step="0.01" inputmode="decimal"></div>
-      <div class="field" id="c_dueF"><label for="c_due">Dia do vencimento</label><input id="c_due" type="number" min="1" max="31" inputmode="numeric"></div>
-      <div class="field" id="c_fixedF" hidden><label for="c_fixed">Valor do projeto (R$)</label><input id="c_fixed" type="number" min="0" step="0.01" inputmode="decimal"></div>
-      <div class="field"><label for="c_start">Início</label><input id="c_start" type="date"></div>
+      <div class="field"><label for="c_plan">Plano</label><select id="c_plan"><option value="site">🌐 Site</option><option value="catalogo">🛍️ Catálogo online</option><option value="app_link">📱 App pelo link</option><option value="app_lojas">📲 App nas lojas (Apple e Google)</option><option value="gestao">📊 Sistema de gestão</option><option value="auto">🤖 Automação de atendimento</option></select></div>
+      <div class="field"><label for="c_model">Modelo</label><select id="c_model"><option value="mensal">Alugado (entrada + mensalidade)</option><option value="fixo">Vendido (paga o projeto)</option></select></div>
+      <div class="field"><label for="c_entry" id="c_entryL">Entrada (R$)</label><input id="c_entry" type="number" min="0" step="0.01" inputmode="decimal"></div>
+      <div class="field"><label for="c_monthly" id="c_monthlyL">Mensalidade (R$)</label><input id="c_monthly" type="number" min="0" step="0.01" inputmode="decimal"></div>
+      <div class="field"><label for="c_start">Início do contrato</label><input id="c_start" type="date"></div>
+      <div class="field"><label for="c_months">Duração do contrato (meses)</label><input id="c_months" type="number" min="1" max="60" inputmode="numeric" value="12"></div>
+      <div class="field"><label for="c_due">Dia do pagamento da mensalidade</label><input id="c_due" type="number" min="1" max="31" inputmode="numeric"></div>
       <div class="field"><label for="c_status">Situação</label><select id="c_status"><option>Ativo</option><option>Pausado</option><option>Cancelado</option></select></div>
-      <div class="field"><label for="c_contact">Contato</label><input id="c_contact" placeholder="WhatsApp ou @"></div>
+      <div class="field"><label for="c_wa">WhatsApp do cliente</label><input id="c_wa" inputmode="tel" placeholder="(61) 9…"></div>
+      <div class="field"><label for="c_contact">Instagram ou e-mail</label><input id="c_contact" placeholder="@perfil"></div>
     </div>
-    <label class="checks" id="c_paidW" hidden style="flex-direction:row"><input type="checkbox" id="c_paid"> <span>O valor do projeto já foi recebido</span></label>
+    <p class="hl" id="c_caixaInfo"></p>
+    <label class="checks" id="c_paidW" hidden style="flex-direction:row"><input type="checkbox" id="c_paid"> <span>A entrada / o valor da venda já foi recebido</span></label>
+    <div id="c_domW" class="grid2">
+      <label class="checks" style="flex-direction:row;align-items:center"><input type="checkbox" id="c_hasDomain" checked> <span>Tem domínio próprio (R$ 40/ano)</span></label>
+      <div class="field"><label for="c_domain">Endereço do domínio</label><input id="c_domain" placeholder="empresa.com.br"></div>
+    </div>
+    <div class="field"><label>⏰ Vencimentos e renovações deste cliente</label>
+      <div class="rnhead"><span>Tipo</span><span>Descrição</span><span>Vence em</span><span>Cobrar do cliente</span><span>Custo</span><span></span></div>
+      <div id="c_renov"></div>
+      <button type="button" class="btn ghost sm" id="c_renovAdd" style="margin-top:6px">+ Adicionar vencimento</button>
+      <small class="meta">O app já preenche o fim do contrato, o domínio e a conta da Apple (no app nas lojas). Dá pra mudar as datas e valores.</small>
+    </div>
     <div class="field"><label for="c_notes">Anotações</label><textarea id="c_notes" rows="3" placeholder="O que foi entregue, combinados…"></textarea></div>
     <div class="row"><button class="btn" type="submit">Salvar cliente</button><button class="btn ghost" type="button" id="cDel" hidden>Excluir</button><span class="status" id="cDelAsk" hidden>Excluir cliente? <button class="btn ghost sm" type="button" id="cDelYes">Sim, excluir</button></span></div>
   </form>
@@ -284,11 +321,12 @@ a.btn{text-decoration:none;display:inline-block}
     <div class="row between"><h2 id="pTitle">Novo lançamento</h2><button type="button" class="btn ghost sm" data-close="psheet">Fechar</button></div>
     <div class="field"><label for="p_client">Cliente</label><select id="p_client"></select></div>
     <div class="grid2">
-      <div class="field"><label for="p_kind">Tipo</label><select id="p_kind"><option value="mensalidade">Mensalidade</option><option value="projeto">Projeto fixo</option><option value="extra">Serviço extra</option></select></div>
+      <div class="field"><label for="p_kind">Tipo</label><select id="p_kind"><option value="mensalidade">Mensalidade</option><option value="entrada">Entrada / venda</option><option value="extra">Serviço extra</option><option value="renovacao">Renovação paga pelo cliente (vai pro caixa)</option><option value="custo">Gasto do caixa (domínio, Apple…)</option><option value="projeto">Projeto fixo (antigo)</option></select></div>
       <div class="field"><label for="p_value">Valor (R$)</label><input id="p_value" type="number" min="0" step="0.01" inputmode="decimal" required></div>
       <div class="field"><label for="p_date">Data</label><input id="p_date" type="date" required></div>
       <div class="field"><label for="p_status">Situação</label><select id="p_status"><option value="pago">Recebido</option><option value="aberto">A receber</option></select></div>
     </div>
+    <p class="hl" id="p_split"></p>
     <div class="field"><label for="p_desc">Descrição</label><input id="p_desc" placeholder="Ex.: Atualização do cardápio, nova página"></div>
     <div class="row"><button class="btn" type="submit">Salvar lançamento</button><button class="btn ghost" type="button" id="pDel" hidden>Excluir</button><span class="status" id="pDelAsk" hidden>Excluir? <button class="btn ghost sm" type="button" id="pDelYes">Sim</button></span></div>
   </form>

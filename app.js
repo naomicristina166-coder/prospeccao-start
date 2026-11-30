@@ -53,8 +53,8 @@ const SERVICES = {
 };
 const SVC_KEYS = Object.keys(SERVICES);
 /* etapas simples; as antigas são convertidas na leitura */
-const STAGES = ['A abordar', 'Abordada', 'Em conversa', 'Proposta enviada', 'Fechou', 'Não agora'];
-const STAGE_MAP = { 'Encontrada': 'A abordar', 'Qualificada': 'A abordar', 'Respondeu': 'Em conversa', 'Reunião': 'Em conversa' };
+const STAGES = ['A abordar', 'Abordada', 'Em negociação', 'Proposta enviada', 'Fechado', 'Perdido', 'Não agora'];
+const STAGE_MAP = { 'Encontrada': 'A abordar', 'Qualificada': 'A abordar', 'Respondeu': 'Em negociação', 'Reunião': 'Em negociação', 'Em conversa': 'Em negociação', 'Fechou': 'Fechado' };
 const stageOf = l => STAGE_MAP[l.stage] || (STAGES.includes(l.stage) ? l.stage : 'A abordar');
 let LEADS = [], CLIENTS = [], PAYS = [];
 let col = null, ccol = null, pcol = null, editing = null, cEditing = null, pEditing = null, propLead = null;
@@ -105,8 +105,8 @@ $('f_stage').innerHTML = STAGES.map(s => `<option>${esc(s)}</option>`).join('');
 $('f_service').innerHTML = SVC_KEYS.map(k => `<option value="${k}">${SERVICES[k].icon} ${esc(SERVICES[k].long)}</option>`).join('');
 $('checks').innerHTML = SIGNALS.map(([k,l]) => `<label><input type="checkbox" id="s_${k}"> <span>${esc(l)}</span></label>`).join('');
 ['q','fTemp','fSize','fSort'].forEach(id => $(id).addEventListener('input', render));
-const STG_GROUPS = { abordar: ['A abordar'], conversa: ['Abordada', 'Em conversa'], proposta: ['Proposta enviada'], fechou: ['Fechou'], pausa: ['Não agora'] };
-const STG_LABEL = { abordar: 'A abordar', conversa: 'Em conversa', proposta: 'Proposta enviada', fechou: 'Fechadas', pausa: 'Não agora' };
+const STG_GROUPS = { abordar: ['A abordar'], conversa: ['Abordada', 'Em negociação'], proposta: ['Proposta enviada'], fechou: ['Fechado'], pausa: ['Perdido', 'Não agora'] };
+const STG_LABEL = { abordar: 'A abordar', conversa: 'Em negociação', proposta: 'Proposta enviada', fechou: 'Fechadas', pausa: 'Perdidas / Não agora' };
 
 function render(){
   const fz = $('fSize').value, q = $('q').value.trim().toLowerCase(), ft = $('fTemp').value, so = $('fSort').value;
@@ -126,7 +126,7 @@ function card(l){
   const t = temp(l._s), S = SERVICES[l._v];
   const ig = String(l.ig || '').trim().replace(/^@/, '');
   const wa = waLink(l, message(l));
-  const late = l.next && l.next <= today() && !['Fechou','Não agora'].includes(l.stage);
+  const late = l.next && l.next <= today() && !['Fechado','Perdido','Não agora'].includes(l.stage);
   return `<article class="card" data-id="${esc(l.id)}">
     <div class="row between"><span class="name">${esc(l.name)}</span><span class="score ${t}">${tempLabel(t)}</span></div>
     <div class="meta">${esc([l.niche, l.city, l.size].filter(Boolean).join(' · '))}</div>
@@ -146,7 +146,7 @@ function card(l){
       ${mkButton(l)}
       <button class="btn ghost sm" data-brief="${esc(l.id)}">📝 Briefing${briefCount(l) ? ' ✓' : ''}</button>
       <button class="btn ghost sm" data-edit="${esc(l.id)}">Ficha</button>
-      ${l.stage === 'Fechou' && !CLIENTS.some(c => c.leadId === l.id) ? `<button class="btn ghost sm" data-toclient="${esc(l.id)}">Virar cliente</button>` : ''}
+      ${l.stage === 'Fechado' ? (CLIENTS.some(c => c.leadId === l.id) ? '<span class="pill ok">✓ É cliente</span>' : `<button class="btn sm" data-toclient="${esc(l.id)}">⭐ Virar cliente</button>`) : ''}
     </div>
   </article>`;
 }
@@ -214,9 +214,11 @@ $('form').addEventListener('submit', async e => {
   $('saveBtn').disabled = true;
   try {
     const { id, _s, _v, owner, ...rest } = editing || {};
+    const was = editing ? stageOf(editing) : '';
     if (editing) await col.doc(editing.id).set({ ...rest, ...d, created: rest.created || Date.now(), updated: Date.now() });
     else await col.add({ ...d, created: Date.now(), updated: Date.now() });
     $('sheet').hidden = true; toast('Salvo ✓');
+    if (editing && d.stage === 'Fechado' && was !== 'Fechado') afterStage(editing.id, 'Fechado');
   } catch { toast('Não consegui salvar. Tente de novo.'); }
   $('saveBtn').disabled = false;
 });
@@ -546,93 +548,289 @@ $('pr_pdf').onclick = () => {
   w.document.close();
 };
 
-/* ================= clientes e finanças ================= */
+/* ================= clientes, financeiro 50/50 e vencimentos =================
+   Regras combinadas entre as sócias:
+   - Tudo que entra: primeiro sai a parte do CAIXA DA START (10%; 15% nos clientes com app nas lojas).
+   - O resto é dividido 50/50 entre a Naomi e a sócia.
+   - Renovação paga pelo cliente (domínio, Apple…) vai 100% pro caixa, porque é dele que sai o pagamento.
+   - Gasto do caixa (domínio, Apple…) sai do caixa, nunca do bolso de uma das duas. */
+const SOCIAS = ['Naomi', 'Sócia'];
+const PLANS = {
+  site:      { label: 'Site', caixa: 10, dom: true },
+  catalogo:  { label: 'Catálogo online', caixa: 10, dom: true },
+  app_link:  { label: 'App pelo link', caixa: 10, dom: true },
+  app_lojas: { label: 'App nas lojas (Apple e Google)', caixa: 15, dom: true, apple: true },
+  gestao:    { label: 'Sistema de gestão', caixa: 10, dom: false },
+  auto:      { label: 'Automação de atendimento', caixa: 10, dom: false },
+};
+const PRODUCT_TO_PLAN = { 'Site': 'site', 'Aplicativo': 'app_link', 'Catálogo online': 'catalogo', 'Sistema de gestão': 'gestao', 'Automação': 'auto' };
+const SVC_TO_PLAN = { site: 'site', catalogo: 'catalogo', app: 'app_link', gestao: 'gestao', auto: 'auto' };
+const planOf = c => PLANS[c?.plan] ? c.plan : (PRODUCT_TO_PLAN[c?.product] || 'site');
+const entryOf = c => +(c.entry ?? (c.model === 'fixo' ? c.fixed : 0)) || 0;
+const MODEL_LABEL = { mensal: 'Alugado', fixo: 'Vendido' };
+
 const ym = d => String(d || '').slice(0, 7);
 const curYM = () => today().slice(0, 7);
 const MONTHS = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const ymLabel = k => { const [y, m] = k.split('-'); return `${MONTHS[+m - 1]}/${y.slice(2)}`; };
-const KIND = { mensalidade: 'Mensalidade', projeto: 'Projeto fixo', extra: 'Serviço extra' };
+const KIND = { mensalidade: 'Mensalidade', entrada: 'Entrada / venda', projeto: 'Projeto fixo', extra: 'Serviço extra', renovacao: 'Renovação (vai pro caixa)', custo: 'Gasto do caixa' };
+const INCOME = p => p.kind !== 'custo';
 function lastMonths(n){ const out = []; const d = new Date(); d.setDate(1); for (let i = 0; i < n; i++){ out.unshift(d.toLocaleDateString('sv-SE').slice(0,7)); d.setMonth(d.getMonth() - 1); } return out; }
-function paidOf(c){ return PAYS.filter(p => p.clientId === c.id && p.status === 'pago').reduce((s,p) => s + (+p.value || 0), 0); }
+function paidOf(c){ return PAYS.filter(p => p.clientId === c.id && p.status === 'pago' && INCOME(p)).reduce((s,p) => s + (+p.value || 0), 0); }
 function monthPaid(c){ return PAYS.some(p => p.clientId === c.id && p.kind === 'mensalidade' && p.status === 'pago' && ym(p.date) === curYM()); }
+const r2 = n => Math.round(n * 100) / 100;
+function addMonths(d, n){ const x = new Date((d || today()) + 'T12:00'); x.setMonth(x.getMonth() + n); return x.toLocaleDateString('sv-SE'); }
+function addDays(d, n){ const x = new Date(d + 'T12:00'); x.setDate(x.getDate() + n); return x.toLocaleDateString('sv-SE'); }
+const daysTo = d => Math.round((new Date(d + 'T12:00') - new Date(today() + 'T12:00')) / 864e5);
+const dmy = d => d ? d.split('-').reverse().join('/') : '';
 
+/* ---------- divisão de cada lançamento ---------- */
+function caixaPct(p){
+  if (p.kind === 'renovacao') return 100;
+  const c = CLIENTS.find(x => x.id === p.clientId);
+  return PLANS[planOf(c)].caixa;
+}
+function split(p){
+  const val = +p.value || 0, pct = caixaPct(p), caixa = r2(val * pct / 100), rest = r2(val - caixa), a = r2(rest / 2);
+  return { val, pct, caixa, s1: a, s2: r2(rest - a) };
+}
+
+/* ---------- clientes ---------- */
+function nextRenew(c){ return (c.renov || []).filter(r => r.venc).sort((a, b) => a.venc.localeCompare(b.venc))[0]; }
 function renderClients(){
   const act = CLIENTS.filter(c => c.status === 'Ativo');
-  const pend = act.filter(c => c.model === 'mensal' && !monthPaid(c)).length;
-  $('cstats').innerHTML = [[act.length,'clientes ativos'],[act.filter(c => c.model === 'mensal').length,'na mensalidade'],[act.filter(c => c.model === 'fixo').length,'com projeto fixo'],[pend,'mensalidades a receber este mês']]
+  const pend = act.filter(c => +c.monthly > 0 && !monthPaid(c)).length;
+  $('cstats').innerHTML = [[act.length,'clientes ativos'],[act.filter(c => c.model === 'mensal').length,'alugados'],[act.filter(c => c.model === 'fixo').length,'vendidos'],[pend,'mensalidades a receber este mês']]
     .map(([n,l]) => `<div class="stat"><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join('');
   const ccard = c => {
-    const st = c.status !== 'Ativo' ? `<span class="pill off">${esc(c.status)}</span>` : c.model === 'mensal' ? (monthPaid(c) ? '<span class="pill ok">Mês pago</span>' : '<span class="pill wait">Mês a receber</span>') : '<span class="pill ok">Ativo</span>';
+    const P = PLANS[planOf(c)], nr = nextRenew(c), end = (c.renov || []).find(r => r.tipo === 'contrato');
+    const st = c.status !== 'Ativo' ? `<span class="pill off">${esc(c.status)}</span>` : +c.monthly > 0 ? (monthPaid(c) ? '<span class="pill ok">Mês pago</span>' : '<span class="pill wait">Mês a receber</span>') : '<span class="pill ok">Ativo</span>';
     const extras = PAYS.filter(p => p.clientId === c.id && p.kind === 'extra').length;
+    const money = [entryOf(c) ? `${c.model === 'fixo' ? 'venda' : 'entrada'} ${BRL(entryOf(c))}` : '', +c.monthly ? `${BRL(c.monthly)}/mês` : ''].filter(Boolean).join(' + ') || 'valores a preencher';
     return `<article class="card"><div class="row between"><span class="name">${esc(c.name)}</span>${st}</div>
-      <div class="meta">${esc([c.product, c.contact].filter(Boolean).join(' · '))}</div>
-      <div class="row between"><span class="money"><b>${c.model === 'mensal' ? BRL(c.monthly) + '/mês' : BRL(c.fixed)}</b>${c.model === 'mensal' && c.due ? ` <span class="meta">vence dia ${esc(c.due)}</span>` : ''}</span><span class="meta">recebido: ${BRL(paidOf(c))}${extras ? ` · ${extras} extra${extras > 1 ? 's' : ''}` : ''}</span></div>
-      <div class="row">${c.model === 'mensal' ? (c.status === 'Ativo' && !monthPaid(c) ? `<button class="btn sm" data-paymonth="${esc(c.id)}">Recebi a mensalidade de ${ymLabel(curYM())}</button>` : '') : `<button class="btn sm" data-extra="${esc(c.id)}">+ Serviço extra</button>`}
+      <div class="meta">${esc(P.label)} · ${esc(MODEL_LABEL[c.model] || '')} · caixa ${P.caixa}%${c.start ? ' · desde ' + esc(dmy(c.start)) : ''}</div>
+      <div class="row between"><span class="money"><b>${esc(money)}</b>${+c.monthly && c.due ? ` <span class="meta">vence dia ${esc(c.due)}</span>` : ''}</span><span class="meta">recebido: ${BRL(paidOf(c))}${extras ? ` · ${extras} extra${extras > 1 ? 's' : ''}` : ''}</span></div>
+      ${end || nr ? `<div class="meta">${end ? `📄 Contrato até ${esc(dmy(end.venc))}` : ''}${nr && nr !== end ? `${end ? ' · ' : ''}⏰ Próximo vencimento: ${esc(nr.desc || RTYPE[nr.tipo]?.label || '')} em ${esc(dmy(nr.venc))}` : ''}</div>` : ''}
+      <div class="row">${c.status === 'Ativo' && +c.monthly > 0 && !monthPaid(c) ? `<button class="btn sm" data-paymonth="${esc(c.id)}">Recebi a mensalidade de ${ymLabel(curYM())}</button>` : ''}
+      <button class="btn ghost sm" data-extra="${esc(c.id)}">+ Serviço extra</button>
       <button class="btn ghost sm" data-cedit="${esc(c.id)}">Abrir</button></div></article>`;
   };
   const ord = (a,b) => (a.status === 'Ativo' ? 0 : 1) - (b.status === 'Ativo' ? 0 : 1) || String(a.name).localeCompare(String(b.name));
   const M = CLIENTS.filter(c => c.model === 'mensal').sort(ord), F = CLIENTS.filter(c => c.model === 'fixo').sort(ord);
-  $('clMensal').innerHTML = M.length ? M.map(ccard).join('') : '<div class="empty">Nenhum cliente na mensalidade ainda. Quando fechar um site ou app alugado, toque em <b>+ Novo cliente</b> (ou em <b>Virar cliente</b> na Prospecção).</div>';
-  $('clFixo').innerHTML = F.length ? F.map(ccard).join('') : '<div class="empty">Nenhum projeto fixo ainda. Depois de entregue, cada atualização ou serviço novo vira um <b>serviço extra</b> no cliente.</div>';
+  $('clMensal').innerHTML = M.length ? M.map(ccard).join('') : '<div class="empty">Nenhum cliente alugado ainda. Quando uma empresa for marcada como <b>Fechado</b> na Prospecção, a ficha de cliente abre sozinha.</div>';
+  $('clFixo').innerHTML = F.length ? F.map(ccard).join('') : '<div class="empty">Nenhum projeto vendido ainda. Depois de entregue, cada atualização ou serviço novo vira um <b>serviço extra</b> no cliente.</div>';
 }
 
+/* ---------- finanças ---------- */
 function renderFin(){
-  const paid = PAYS.filter(p => p.status === 'pago'), cm = curYM();
-  const mrr = CLIENTS.filter(c => c.status === 'Ativo' && c.model === 'mensal').reduce((s,c) => s + (+c.monthly || 0), 0);
-  const month = paid.filter(p => ym(p.date) === cm).reduce((s,p) => s + (+p.value || 0), 0);
-  const open = PAYS.filter(p => p.status === 'aberto').reduce((s,p) => s + (+p.value || 0), 0)
-    + CLIENTS.filter(c => c.status === 'Ativo' && c.model === 'mensal' && !monthPaid(c)).reduce((s,c) => s + (+c.monthly || 0), 0);
-  const total = paid.reduce((s,p) => s + (+p.value || 0), 0);
-  $('fstats').innerHTML = [[BRL(mrr),'receita fixa por mês (mensalidades ativas)'],[BRL(month),'recebido em ' + ymLabel(cm)],[BRL(open),'a receber'],[BRL(total),'recebido desde o início']]
+  const paid = PAYS.filter(p => p.status === 'pago'), inc = paid.filter(INCOME), cm = curYM();
+  const mrr = CLIENTS.filter(c => c.status === 'Ativo').reduce((s,c) => s + (+c.monthly || 0), 0);
+  const month = inc.filter(p => ym(p.date) === cm).reduce((s,p) => s + (+p.value || 0), 0);
+  const open = PAYS.filter(p => p.status === 'aberto' && INCOME(p)).reduce((s,p) => s + (+p.value || 0), 0)
+    + CLIENTS.filter(c => c.status === 'Ativo' && +c.monthly > 0 && !monthPaid(c)).reduce((s,c) => s + (+c.monthly || 0), 0);
+  const caixaIn = inc.reduce((s,p) => s + split(p).caixa, 0), caixaOut = paid.filter(p => p.kind === 'custo').reduce((s,p) => s + (+p.value || 0), 0);
+  $('fstats').innerHTML = [[BRL(mrr),'mensalidades ativas por mês'],[BRL(month),'entrou em ' + ymLabel(cm)],[BRL(open),'a receber'],[BRL(caixaIn - caixaOut),'saldo do caixa da Start']]
     .map(([n,l]) => `<div class="stat"><b class="money" style="font-size:22px">${esc(n)}</b><span>${esc(l)}</span></div>`).join('');
-  const ms = lastMonths(6), sums = ms.map(k => { const o = { mensalidade: 0, projeto: 0, extra: 0 }; paid.filter(p => ym(p.date) === k).forEach(p => o[p.kind] = (o[p.kind] || 0) + (+p.value || 0)); return o; });
+  const ms = lastMonths(6), sums = ms.map(k => { const o = { mensalidade: 0, projeto: 0, extra: 0 }; inc.filter(p => ym(p.date) === k).forEach(p => { const g = p.kind === 'mensalidade' ? 'mensalidade' : (p.kind === 'entrada' || p.kind === 'projeto') ? 'projeto' : 'extra'; o[g] += +p.value || 0; }); return o; });
   const max = Math.max(1, ...sums.map(o => o.mensalidade + o.projeto + o.extra));
   $('fbars').innerHTML = ms.map((k,i) => { const o = sums[i], t = o.mensalidade + o.projeto + o.extra, w = v => (v / max * 100).toFixed(1) + '%';
     return `<div class="bar"><span>${ymLabel(k)}</span><div class="track" title="${esc(BRL(t))}"><span class="f1" style="width:${w(o.mensalidade)}"></span><span class="f2" style="width:${w(o.projeto)}"></span><span class="f3" style="width:${w(o.extra)}"></span></div><span class="v">${BRL(t)}</span></div>`; }).join('');
-  const sel = $('fMonth'), keep = sel.value || cm;
+  const sel = $('fMonth'), keep = sel.dataset.init ? sel.value : cm; sel.dataset.init = '1';
   sel.innerHTML = '<option value="">Todos os meses</option>' + lastMonths(12).reverse().map(k => `<option value="${k}">${ymLabel(k)}</option>`).join(''); sel.value = keep;
+  renderSplit(sel.value);
   const L = PAYS.filter(p => !sel.value || ym(p.date) === sel.value).sort((a,b) => String(b.date).localeCompare(String(a.date)));
-  $('ftable').innerHTML = L.length ? L.map(p => `<tr><td>${esc(fmt(p.date))}</td><td>${esc(p.clientName || '')}</td><td>${esc(KIND[p.kind] || '')}</td><td>${esc(p.desc || '')}</td><td class="num">${BRL(p.value)}</td><td>${p.status === 'pago' ? '<span class="pill ok">Recebido</span>' : `<button class="btn ghost sm" data-markpaid="${esc(p.id)}">Marcar recebido</button>`}</td><td><button class="btn ghost sm" data-pedit="${esc(p.id)}">Editar</button></td></tr>`).join('')
-    : '<tr><td colspan="7" class="meta">Nenhum lançamento nesse mês.</td></tr>';
+  $('ftable').innerHTML = L.length ? L.map(p => { const s = split(p), pago = p.status === 'pago';
+      return `<tr><td>${esc(fmt(p.date))}</td><td>${esc(p.clientName || '')}</td><td>${esc(KIND[p.kind] || '')}</td><td>${esc(p.desc || '')}</td><td class="num">${p.kind === 'custo' ? '−' : ''}${BRL(p.value)}</td><td class="num">${p.kind === 'custo' ? '−' + BRL(p.value) : BRL(s.caixa)}</td><td class="num">${p.kind === 'custo' ? '' : BRL(s.s1)}</td><td class="num">${p.kind === 'custo' ? '' : BRL(s.s2)}</td><td>${pago ? `<span class="pill ok">${p.kind === 'custo' ? 'Pago' : 'Recebido'}</span>` : `<button class="btn ghost sm" data-markpaid="${esc(p.id)}">Marcar ${p.kind === 'custo' ? 'pago' : 'recebido'}</button>`}</td><td><button class="btn ghost sm" data-pedit="${esc(p.id)}">Editar</button></td></tr>`; }).join('')
+    : '<tr><td colspan="10" class="meta">Nenhum lançamento nesse mês.</td></tr>';
+}
+function renderSplit(month){
+  const inMonth = p => !month || ym(p.date) === month;
+  const paid = PAYS.filter(p => p.status === 'pago' && inMonth(p)), inc = paid.filter(INCOME);
+  const tot = inc.reduce((o, p) => { const s = split(p); o.val += s.val; o.caixa += s.caixa; o.s1 += s.s1; o.s2 += s.s2; return o; }, { val: 0, caixa: 0, s1: 0, s2: 0 });
+  const gastos = paid.filter(p => p.kind === 'custo').reduce((s,p) => s + (+p.value || 0), 0);
+  $('splitTitle').textContent = 'Divisão ' + (month ? 'de ' + ymLabel(month) : 'de todos os meses');
+  $('splitStats').innerHTML = [[BRL(tot.val), 'entrou'], [BRL(tot.caixa), 'foi pro caixa da Start'], [BRL(tot.s1), 'é da ' + SOCIAS[0]], [BRL(tot.s2), 'é da ' + SOCIAS[1]]]
+    .map(([n, l], i) => `<div class="stat${i > 1 ? ' hi' : ''}"><b class="money" style="font-size:22px">${esc(n)}</b><span>${esc(l)}</span></div>`).join('');
+  const byC = {};
+  inc.forEach(p => { const k = p.clientId || '_', s = split(p); const o = byC[k] = byC[k] || { name: p.clientName || 'Sem cliente', pct: new Set(), val: 0, caixa: 0, s1: 0, s2: 0 }; o.val += s.val; o.caixa += s.caixa; o.s1 += s.s1; o.s2 += s.s2; o.pct.add(s.pct + '%'); });
+  const rows = Object.values(byC).sort((a, b) => b.val - a.val);
+  $('splitTable').innerHTML = rows.length
+    ? rows.map(o => `<tr><td>${esc(o.name)}</td><td class="num">${BRL(o.val)}</td><td class="num">${BRL(o.caixa)} <span class="meta">(${esc([...o.pct].join(' / '))})</span></td><td class="num">${BRL(o.s1)}</td><td class="num">${BRL(o.s2)}</td></tr>`).join('')
+      + `<tr class="tot"><td>Total</td><td class="num">${BRL(tot.val)}</td><td class="num">${BRL(tot.caixa)}</td><td class="num">${BRL(tot.s1)}</td><td class="num">${BRL(tot.s2)}</td></tr>`
+      + (gastos ? `<tr><td colspan="5" class="meta">Gastos pagos pelo caixa nesse período (domínio, Apple…): ${BRL(gastos)}. Saem do caixa, não da parte de vocês.</td></tr>` : '')
+    : '<tr><td colspan="5" class="meta">Nada recebido nesse período ainda.</td></tr>';
 }
 $('fMonth').addEventListener('input', renderFin);
 
+/* ---------- vencimentos e renovações ---------- */
+const RTYPE = {
+  contrato: { label: 'Fim do contrato', icon: '📄' },
+  dominio:  { label: 'Domínio', icon: '🌐' },
+  apple:    { label: 'Conta da Apple', icon: '🍎' },
+  outro:    { label: 'Outra renovação', icon: '🔁' },
+};
+function renewDefaults(c){
+  const P = PLANS[planOf(c)], s = c.start || today(), out = [];
+  out.push({ id: 'contrato', tipo: 'contrato', desc: 'Contrato anual', venc: addMonths(s, +c.months || 12), cobrar: '', custo: '' });
+  if (P.dom && c.hasDomain !== false) out.push({ id: 'dominio', tipo: 'dominio', desc: c.domain ? 'Domínio ' + c.domain : 'Domínio do site', venc: addMonths(s, 12), cobrar: 40, custo: 'R$ 40/ano' });
+  if (P.apple) out.push({ id: 'apple', tipo: 'apple', desc: 'Conta de desenvolvedor Apple', venc: addMonths(s, 12), cobrar: '', custo: 'US$ 99/ano' });
+  return out;
+}
+let RN_RANGE = 30;
+function allRenewals(){
+  return CLIENTS.filter(c => c.status !== 'Cancelado').flatMap(c => (c.renov || []).filter(r => r.venc).map(r => ({ c, r, d: daysTo(r.venc) })))
+    .sort((a, b) => a.r.venc.localeCompare(b.r.venc));
+}
+const needsAction = x => x.d <= 30 && x.r.status !== 'cobrado';
+function renewMsg(c, r){
+  const nome = c.name, data = dmy(r.venc), P = PLANS[planOf(c)].label.toLowerCase();
+  const val = +r.cobrar ? ` O valor da renovação é ${BRL(r.cobrar)}.` : '';
+  const lim = addDays(r.venc, -7), antes = dmy(lim < today() ? r.venc : lim);
+  if (r.tipo === 'contrato') return `Oi, pessoal da ${nome}! Aqui é da Start 😊\n\nO contrato do ${P} de vocês completa 1 ano em ${data}. Bora renovar por mais 12 meses pra tudo continuar no ar e atualizado, sem interrupção?\n\nSe quiserem, já aproveito pra mostrar as melhorias que dá pra fazer nesse novo ano. Posso te mandar a renovação por aqui?`;
+  if (r.tipo === 'dominio') return `Oi, pessoal da ${nome}! Aqui é da Start 😊\n\nPassando pra avisar que o domínio (o endereço do site de vocês${r.desc && /\./.test(r.desc) ? ': ' + r.desc.replace(/^Domínio\s*/i, '') : ''}) vence em ${data}.${val} Pra o site não sair do ar, precisamos renovar até ${antes}.\n\nPosso te mandar o Pix?`;
+  if (r.tipo === 'apple') return `Oi, pessoal da ${nome}! Aqui é da Start 😊\n\nA conta de desenvolvedor da Apple, que mantém o app de vocês na App Store, vence em ${data}. A Apple cobra a renovação uma vez por ano (US$ 99).${val} Se não renovar, o app sai da loja.\n\nPosso te mandar o Pix pra gente renovar até ${antes}?`;
+  return `Oi, pessoal da ${nome}! Aqui é da Start 😊\n\nPassando pra avisar que ${r.desc || 'uma renovação do serviço de vocês'} vence em ${data}.${val} Pra nada parar de funcionar, precisamos renovar até ${antes}.\n\nPosso te mandar o Pix?`;
+}
+function renderRenew(){
+  const all = allRenewals(), act = all.filter(needsAction).length;
+  const b = $('rnBadge'); if (b) { b.textContent = act || ''; b.hidden = !act; }
+  const al = $('rnAlert'); if (al) { const venc = all.filter(x => x.d < 0 && x.r.status !== 'cobrado').length; al.hidden = !act; al.innerHTML = act ? `⏰ <b>${act} renovaç${act > 1 ? 'ões' : 'ão'} pra cobrar</b>${venc ? ` (${venc} já venceu)` : ''} · <a href="#vencimentos">ver vencimentos</a>` : ''; }
+  if (!$('rnList')) return;
+  const cnt = f => all.filter(f).length;
+  $('rnStats').innerHTML = [[cnt(x => x.d < 0), 'vencidos'], [cnt(x => x.d >= 0 && x.d <= 30), 'em até 30 dias'], [cnt(x => x.d > 30 && x.d <= 60), 'de 31 a 60 dias'], [cnt(x => x.d > 60 && x.d <= 90), 'de 61 a 90 dias']]
+    .map(([n, l], i) => `<div class="stat${i === 0 && n ? ' warn' : ''}"><b>${n}</b><span>${l}</span></div>`).join('');
+  $('rnRange').querySelectorAll('[data-rn]').forEach(x => x.classList.toggle('on', String(RN_RANGE) === x.dataset.rn));
+  const L = all.filter(x => RN_RANGE === 'all' || x.d <= RN_RANGE);
+  $('rnList').innerHTML = L.length ? L.map(({ c, r, d }) => {
+    const T = RTYPE[r.tipo] || RTYPE.outro, cls = d < 0 ? 'late' : d <= 30 ? 'soon' : '';
+    const when = d < 0 ? `venceu há ${-d} dia${d === -1 ? '' : 's'}` : d === 0 ? 'vence hoje' : `faltam ${d} dia${d === 1 ? '' : 's'}`;
+    const key = `${esc(c.id)}|${esc(r.id)}`;
+    return `<article class="card rn ${cls}"><div class="row between"><span class="name">${T.icon} ${esc(r.desc || T.label)}</span><span class="pill ${d < 0 ? 'bad' : d <= 30 ? 'wait' : 'ok'}">${esc(when)}</span></div>
+      <div class="meta">${esc(c.name)} · vence em ${esc(dmy(r.venc))}${+r.cobrar ? ' · cobrar ' + esc(BRL(r.cobrar)) : ''}${r.custo ? ' · custo ' + esc(r.custo) : ''}</div>
+      ${r.status === 'cobrado' ? `<div class="meta">✅ Cobrança enviada em ${esc(dmy(r.cobradoEm))}. Quando o cliente pagar e a gente renovar, toque em <b>Renovado</b>.</div>` : d <= 30 ? '<div class="meta">👉 Hora de cobrar o cliente: a renovação nunca sai do bolso de vocês.</div>' : ''}
+      <div class="row"><button class="btn sm wa" data-rnmsg="${key}">💬 Mensagem pro cliente</button>${r.status !== 'cobrado' ? `<button class="btn ghost sm" data-rncob="${key}">Marcar como cobrado</button>` : ''}<button class="btn ghost sm" data-rnok="${key}">✅ Renovado</button><button class="btn ghost sm" data-rnopen="${esc(c.id)}">Cliente</button></div></article>`;
+  }).join('') : `<div class="empty">Nada vencendo ${RN_RANGE === 'all' ? '' : `nos próximos ${RN_RANGE} dias`}. 🎉</div>`;
+}
+document.addEventListener('click', e => { const x = e.target.closest('[data-rn]'); if (!x) return; RN_RANGE = x.dataset.rn === 'all' ? 'all' : +x.dataset.rn; renderRenew(); });
+async function saveRenov(c, renov){ await ccol.doc(c.id).update({ renov, updated: Date.now() }); }
+async function renewClick(d, t){
+  if (d.rnopen) { openClient(CLIENTS.find(x => x.id === d.rnopen)); return; }
+  const [cid, rid] = String(d.rnmsg || d.rnok || d.rncob).split('|');
+  const c = CLIENTS.find(x => x.id === cid), r = c && (c.renov || []).find(x => x.id === rid); if (!r) return;
+  if (d.rnmsg) {
+    const msg = renewMsg(c, r), u = waLink({ wa: c.wa || c.contact }, msg);
+    try { await navigator.clipboard.writeText(msg); } catch {}
+    if (u) window.open(u, '_blank', 'noopener'); else toast('Mensagem copiada ✓ (cliente sem WhatsApp na ficha)');
+    if (r.status !== 'cobrado') try { await saveRenov(c, c.renov.map(x => x.id === rid ? { ...x, status: 'cobrado', cobradoEm: today() } : x)); } catch {}
+  }
+  if (d.rncob) { try { await saveRenov(c, c.renov.map(x => x.id === rid ? { ...x, status: 'cobrado', cobradoEm: today() } : x)); toast('Marcado como cobrado ✓'); } catch { toast('Não consegui salvar.'); } }
+  if (d.rnok) {
+    let pago = 0;
+    if (r.tipo !== 'contrato') {
+      const v = prompt(`Quanto o cliente pagou pela renovação? (vai 100% pro caixa da Start)\nDeixe 0 se a renovação já estava embutida na mensalidade.`, +r.cobrar || 0);
+      if (v === null) return; pago = +String(v).replace(',', '.') || 0;
+    } else if (!confirm(`Contrato renovado por mais ${+c.months || 12} meses?`)) return;
+    const step = r.tipo === 'contrato' ? (+c.months || 12) : 12;
+    try {
+      await saveRenov(c, c.renov.map(x => x.id === rid ? { ...x, venc: addMonths(x.venc, step), status: '', cobradoEm: '', renovadoEm: today() } : x));
+      if (pago > 0) await pcol.add({ clientId: c.id, clientName: c.name, kind: 'renovacao', desc: 'Renovação: ' + (r.desc || RTYPE[r.tipo].label), value: pago, date: today(), status: 'pago', created: Date.now() });
+      toast('Renovado ✓ Próximo vencimento: ' + dmy(addMonths(r.venc, step)));
+    } catch { toast('Não consegui salvar.'); }
+  }
+}
+
+/* ---------- ficha do cliente ---------- */
+let RENOV_DRAFT = [], RENOV_TOUCHED = false;
+function drawRenovEditor(){
+  $('c_renov').innerHTML = RENOV_DRAFT.length ? RENOV_DRAFT.map((r, i) => `<div class="rnrow" data-ri="${i}">
+      <select data-rf="tipo" aria-label="Tipo">${Object.entries(RTYPE).map(([k, v]) => `<option value="${k}"${r.tipo === k ? ' selected' : ''}>${v.icon} ${esc(v.label)}</option>`).join('')}</select>
+      <input data-rf="desc" value="${esc(r.desc || '')}" placeholder="Descrição" aria-label="Descrição">
+      <input data-rf="venc" type="date" value="${esc(r.venc || '')}" aria-label="Vence em">
+      <input data-rf="cobrar" type="number" min="0" step="0.01" value="${esc(r.cobrar ?? '')}" placeholder="Cobrar (R$)" aria-label="Valor a cobrar do cliente">
+      <input data-rf="custo" value="${esc(r.custo || '')}" placeholder="Custo (ex.: US$ 99/ano)" aria-label="Custo">
+      <button type="button" class="btn ghost sm" data-rdel="${i}" aria-label="Remover">✕</button></div>`).join('')
+    : '<div class="meta">Nenhum vencimento. Toque em + Adicionar.</div>';
+}
+function readRenovEditor(){
+  return [...$('c_renov').querySelectorAll('[data-ri]')].map(row => {
+    const o = { ...RENOV_DRAFT[+row.dataset.ri] };
+    row.querySelectorAll('[data-rf]').forEach(f => { o[f.dataset.rf] = f.dataset.rf === 'cobrar' ? (f.value === '' ? '' : +f.value) : f.value.trim(); });
+    if (!o.id) o.id = o.tipo + '-' + Math.random().toString(36).slice(2, 7);
+    return o;
+  }).filter(r => r.venc);
+}
+function clientFormBase(){ return { plan: $('c_plan').value, start: $('c_start').value, months: +$('c_months').value || 12, hasDomain: $('c_hasDomain').checked, domain: $('c_domain').value.trim() }; }
+function syncModel(){
+  const fixo = $('c_model').value === 'fixo', P = PLANS[$('c_plan').value];
+  $('c_entryL').textContent = fixo ? 'Valor da venda (R$)' : 'Entrada (R$)';
+  $('c_monthlyL').textContent = fixo ? 'Manutenção por mês (R$, opcional)' : 'Mensalidade (R$)';
+  $('c_caixaInfo').textContent = `Caixa da Start: ${P.caixa}% de tudo que esse cliente pagar. O resto: 50% ${SOCIAS[0]} e 50% ${SOCIAS[1]}.`;
+  $('c_domW').hidden = !P.dom;
+  $('c_paidW').hidden = !!cEditing;
+  if (!cEditing && !RENOV_TOUCHED) { RENOV_DRAFT = renewDefaults(clientFormBase()); drawRenovEditor(); }
+}
 function openClient(c, fromLead){
   cEditing = c || null;
-  $('cTitle').textContent = c ? c.name : 'Novo cliente';
-  $('c_name').value = c?.name || fromLead?.name || ''; $('c_product').value = c?.product || 'Site'; $('c_model').value = c?.model || 'mensal';
-  $('c_monthly').value = c?.monthly ?? ''; $('c_due').value = c?.due ?? ''; $('c_fixed').value = c?.fixed ?? '';
-  $('c_start').value = c?.start || today(); $('c_status').value = c?.status || 'Ativo';
-  $('c_contact').value = c?.contact || [fromLead?.wa, fromLead?.ig].filter(Boolean).join(' · ') || ''; $('c_notes').value = c?.notes || '';
-  $('c_paid').checked = false; $('csheet').dataset.lead = fromLead?.id || '';
+  const pr = fromLead?.proposal || {}, fromRec = pr.rec === 'fixo' ? 'fixo' : 'mensal';
+  $('cTitle').textContent = c ? c.name : fromLead ? '🎉 Fechou: ' + fromLead.name : 'Novo cliente';
+  $('c_name').value = c?.name || fromLead?.name || '';
+  $('c_plan').value = c ? planOf(c) : SVC_TO_PLAN[fromLead ? svcOf(fromLead) : 'site'] || 'site';
+  $('c_model').value = c?.model || (fromLead ? fromRec : 'mensal');
+  $('c_entry').value = c ? (entryOf(c) || '') : (fromRec === 'fixo' ? pr.fixVal : pr.rentIn) ?? '';
+  $('c_monthly').value = c ? (c.monthly || '') : (fromRec === 'fixo' ? pr.fixMo : pr.rentMo) ?? '';
+  $('c_start').value = c?.start || today(); $('c_months').value = c?.months || 12;
+  $('c_due').value = c?.due ?? +today().slice(8); $('c_status').value = c?.status || 'Ativo';
+  $('c_wa').value = c?.wa || fromLead?.wa || ''; $('c_contact').value = c?.contact || fromLead?.ig || '';
+  $('c_hasDomain').checked = c ? c.hasDomain !== false : true; $('c_domain').value = c?.domain || (fromLead?.site || '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '');
+  $('c_notes').value = c?.notes || ''; $('c_paid').checked = false; $('csheet').dataset.lead = fromLead?.id || '';
+  RENOV_TOUCHED = !!(c && c.renov); RENOV_DRAFT = c?.renov ? c.renov.map(r => ({ ...r })) : renewDefaults(c ? { ...c, plan: planOf(c) } : clientFormBase());
+  drawRenovEditor();
   $('cDel').hidden = !c; $('cDelAsk').hidden = true; syncModel(); $('csheet').hidden = false;
 }
-function syncModel(){ const m = $('c_model').value === 'mensal'; $('c_monthlyF').hidden = !m; $('c_dueF').hidden = !m; $('c_fixedF').hidden = m; $('c_paidW').hidden = m || !!cEditing; }
-$('c_model').addEventListener('input', syncModel);
+['c_model', 'c_plan', 'c_start', 'c_months', 'c_hasDomain', 'c_domain'].forEach(id => $(id).addEventListener('input', syncModel));
+$('c_renov').addEventListener('input', () => { RENOV_TOUCHED = true; RENOV_DRAFT = readRenovEditor(); });
+$('c_renov').addEventListener('click', e => { const x = e.target.closest('[data-rdel]'); if (!x) return; RENOV_DRAFT = readRenovEditor(); RENOV_DRAFT.splice(+x.dataset.rdel, 1); RENOV_TOUCHED = true; drawRenovEditor(); });
+$('c_renovAdd').onclick = () => { RENOV_DRAFT = readRenovEditor(); RENOV_DRAFT.push({ tipo: 'outro', desc: '', venc: addMonths($('c_start').value, 12), cobrar: '', custo: '' }); RENOV_TOUCHED = true; drawRenovEditor(); };
 $('cform').addEventListener('submit', async e => {
   e.preventDefault();
-  const d = { name: $('c_name').value.trim(), product: $('c_product').value, model: $('c_model').value, monthly: +$('c_monthly').value || 0, due: +$('c_due').value || null,
-    fixed: +$('c_fixed').value || 0, start: $('c_start').value, status: $('c_status').value, contact: $('c_contact').value.trim(), notes: $('c_notes').value.trim(), updated: Date.now() };
+  const plan = $('c_plan').value, model = $('c_model').value, entry = +$('c_entry').value || 0;
+  const d = { name: $('c_name').value.trim(), plan, product: PLANS[plan].label, model, entry, fixed: model === 'fixo' ? entry : 0, monthly: +$('c_monthly').value || 0,
+    due: +$('c_due').value || null, start: $('c_start').value, months: +$('c_months').value || 12, status: $('c_status').value, wa: $('c_wa').value.trim(), contact: $('c_contact').value.trim(),
+    hasDomain: $('c_hasDomain').checked, domain: $('c_domain').value.trim(), renov: readRenovEditor(), notes: $('c_notes').value.trim(), updated: Date.now() };
   if (!d.name) return;
   try {
     if (cEditing) { const { id, ...rest } = cEditing; await ccol.doc(id).set({ ...rest, ...d }); }
     else {
-      const ref = await ccol.add({ ...d, leadId: $('csheet').dataset.lead || '', created: Date.now() });
-      if (d.model === 'fixo' && d.fixed > 0) await pcol.add({ clientId: ref.id, clientName: d.name, kind: 'projeto', desc: 'Projeto: ' + d.product, value: d.fixed, date: d.start || today(), status: $('c_paid').checked ? 'pago' : 'aberto', created: Date.now() });
+      const leadId = $('csheet').dataset.lead || '';
+      const ref = await ccol.add({ ...d, leadId, created: Date.now() });
+      if (entry > 0) await pcol.add({ clientId: ref.id, clientName: d.name, kind: 'entrada', desc: (model === 'fixo' ? 'Venda: ' : 'Entrada: ') + d.product, value: entry, date: d.start || today(), status: $('c_paid').checked ? 'pago' : 'aberto', created: Date.now() });
+      if (leadId) { const l = LEADS.find(x => x.id === leadId); if (l && stageOf(l) !== 'Fechado') await col.doc(leadId).update({ stage: 'Fechado', updated: Date.now() }); }
     }
-    $('csheet').hidden = true; toast('Cliente salvo ✓');
+    $('csheet').hidden = true; toast(cEditing ? 'Cliente salvo ✓' : 'Virou cliente ✓ Está na aba Clientes');
   } catch { toast('Não consegui salvar o cliente.'); }
 });
 $('cDel').onclick = () => { $('cDelAsk').hidden = false; };
 $('cDelYes').onclick = async () => { try { await ccol.doc(cEditing.id).delete(); $('csheet').hidden = true; toast('Cliente excluído'); } catch { toast('Não consegui excluir.'); } };
+function afterStage(leadId, stage){
+  if (stage !== 'Fechado' || CLIENTS.some(c => c.leadId === leadId)) return;
+  const l = LEADS.find(x => x.id === leadId); if (!l) return;
+  setTimeout(() => { openClient(null, l); toast('Fechou! 🎉 Confira o plano e os valores pra virar cliente'); }, 250);
+}
 
 function openPay(p, preset){
   pEditing = p || null; const v = p || preset || {};
   $('pTitle').textContent = p ? 'Editar lançamento' : 'Novo lançamento';
   $('p_client').innerHTML = '<option value="">Sem cliente</option>' + CLIENTS.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
   $('p_client').value = v.clientId || ''; $('p_kind').value = v.kind || 'extra'; $('p_value').value = v.value ?? ''; $('p_date').value = v.date || today();
-  $('p_status').value = v.status || 'pago'; $('p_desc').value = v.desc || ''; $('pDel').hidden = !p; $('pDelAsk').hidden = true; $('psheet').hidden = false;
+  $('p_status').value = v.status || 'pago'; $('p_desc').value = v.desc || ''; $('pDel').hidden = !p; $('pDelAsk').hidden = true; syncPayKind(); $('psheet').hidden = false;
 }
+function syncPayKind(){
+  const k = $('p_kind').value, c = CLIENTS.find(x => x.id === $('p_client').value);
+  $('p_split').textContent = k === 'custo' ? 'Sai do caixa da Start (não sai do bolso de nenhuma das duas).'
+    : k === 'renovacao' ? 'Vai 100% pro caixa da Start, que paga a renovação.'
+    : `${PLANS[planOf(c)].caixa}% vai pro caixa da Start; o resto é 50% ${SOCIAS[0]} e 50% ${SOCIAS[1]}.`;
+}
+['p_kind', 'p_client'].forEach(id => $(id).addEventListener('input', syncPayKind));
 $('pform').addEventListener('submit', async e => {
   e.preventDefault();
   const cid = $('p_client').value, c = CLIENTS.find(x => x.id === cid);
@@ -645,12 +843,13 @@ $('pform').addEventListener('submit', async e => {
 });
 $('pDel').onclick = () => { $('pDelAsk').hidden = false; };
 $('pDelYes').onclick = async () => { try { await pcol.doc(pEditing.id).delete(); $('psheet').hidden = true; toast('Lançamento excluído'); } catch { toast('Não consegui excluir.'); } };
+
 $('newClient').onclick = () => openClient(null);
 $('newPay').onclick = () => openPay(null);
 
 /* ================= cliques gerais ================= */
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-brief],[data-prop],[data-copy],[data-edit],[data-close],[data-toclient],[data-cedit],[data-paymonth],[data-extra],[data-pedit],[data-markpaid]'); if (!t) return;
+  const t = e.target.closest('[data-brief],[data-prop],[data-copy],[data-edit],[data-close],[data-toclient],[data-cedit],[data-paymonth],[data-extra],[data-pedit],[data-markpaid],[data-rnmsg],[data-rnok],[data-rncob],[data-rnopen]'); if (!t) return;
   const d = t.dataset;
   if (d.copy) {
     const l = LEADS.find(x => x.id === d.copy); if (!l) return;
@@ -667,17 +866,18 @@ document.addEventListener('click', async e => {
   if (d.pedit) openPay(PAYS.find(x => x.id === d.pedit));
   if (d.paymonth) { const c = CLIENTS.find(x => x.id === d.paymonth); t.disabled = true;
     try { await pcol.add({ clientId: c.id, clientName: c.name, kind: 'mensalidade', desc: 'Mensalidade ' + ymLabel(curYM()), value: +c.monthly || 0, date: today(), status: 'pago', created: Date.now() }); toast('Mensalidade registrada ✓'); } catch { t.disabled = false; toast('Não consegui registrar.'); } }
+  if (d.rnmsg || d.rnok || d.rncob || d.rnopen) await renewClick(d, t);
   if (d.markpaid) { try { await pcol.doc(d.markpaid).update({ status: 'pago', date: today(), updated: Date.now() }); toast('Marcado como recebido ✓'); } catch { toast('Não consegui marcar.'); } }
 });
 document.addEventListener('change', async e => {
   const s = e.target.closest('[data-stage]'); if (!s) return;
-  try { await col.doc(s.dataset.stage).update({ stage: s.value, updated: Date.now() }); toast('Etapa: ' + s.value); } catch { toast('Não consegui mudar a etapa.'); render(); }
+  try { await col.doc(s.dataset.stage).update({ stage: s.value, updated: Date.now() }); toast('Etapa: ' + s.value); afterStage(s.dataset.stage, s.value); } catch { toast('Não consegui mudar a etapa.'); render(); }
 });
-['sheet','csheet','psheet','prsheet','brsheet'].forEach(id => $(id).addEventListener('click', e => { if (e.target === $(id)) $(id).hidden = true; }));
-document.addEventListener('keydown', e => { if (e.key === 'Escape') ['sheet','csheet','psheet','prsheet','brsheet'].forEach(id => $(id).hidden = true); });
+['sheet','csheet','psheet','prsheet','brsheet','mksheet'].forEach(id => $(id).addEventListener('click', e => { if (e.target === $(id)) $(id).hidden = true; }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') ['sheet','csheet','psheet','prsheet','brsheet','mksheet'].forEach(id => $(id).hidden = true); });
 
 /* ================= abas ================= */
-const TABS = ['prospeccao','previas','clientes','financas','ajuda'];
+const TABS = ['prospeccao','previas','clientes','vencimentos','financas','ajuda'];
 function showTab(){
   const h = location.hash.slice(1), cur = TABS.includes(h) ? h : 'prospeccao';
   TABS.forEach(k => { $('v-' + k).hidden = k !== cur; document.querySelector(`[data-tab="${k}"]`).setAttribute('aria-selected', String(k === cur)); });
@@ -720,7 +920,7 @@ function startData(){
     $('status').textContent = LEADS.length ? `${LEADS.length} ${LEADS.length === 1 ? 'empresa' : 'empresas'} · atualiza sozinho pras duas` : '';
     render(); renderPreviews(); refreshBrandViews();
   }, () => { $('status').textContent = 'Não consegui carregar. Confira a internet e recarregue.'; });
-  ccol.onSnapshot(s => { CLIENTS = s.docs.map(d => ({ id: d.id, ...(d.data() || {}) })); render(); renderClients(); renderFin(); });
+  ccol.onSnapshot(s => { CLIENTS = s.docs.map(d => ({ id: d.id, ...(d.data() || {}) })); render(); renderClients(); renderFin(); renderRenew(); });
   pcol.onSnapshot(s => { PAYS = s.docs.map(d => ({ id: d.id, ...(d.data() || {}) })); renderClients(); renderFin(); });
 }
 function showApp(on){ $('appView').hidden = !on; $('loginView').hidden = on; if (on) startData(); }
