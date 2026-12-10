@@ -33,8 +33,27 @@
   const luz = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
   const R = document.documentElement.style;
   R.setProperty('--a', cor); R.setProperty('--ai', luz(cor) > .42 ? '#111' : '#fff');
+  /* variações: tema (creme, noite, cor, branco), título à esquerda ou centro, par de fontes */
+  const tema = ['creme', 'noite', 'cor', 'branco'].includes(D.tema) ? D.tema : 'creme';
+  document.body.classList.add('t-' + tema);
+  if (!fotos.length) document.body.classList.add('sem-foto');
+  if (D.hero === 'esquerda') document.body.classList.add('h-esq');
+  const FONTES = {
+    manrope: ['Manrope', 'Manrope:wght@400;500;600', 0],
+    fraunces: ['Fraunces', 'Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600', 1],
+    playfair: ['Playfair Display', 'Playfair+Display:wght@400;500;600', 1],
+    cormorant: ['Cormorant Garamond', 'Cormorant+Garamond:wght@400;500;600', 1],
+    syne: ['Syne', 'Syne:wght@500;600;700', 0],
+    dmserif: ['DM Serif Display', 'DM+Serif+Display', 1],
+    outfit: ['Outfit', 'Outfit:wght@400;500;600', 0],
+  };
+  // fonte da própria marca (quando o briefing achou uma do Google Fonts), senão a sorteada
+  const marcaFonte = /^[A-Za-z0-9 ]{3,40}$/.test(String(D.fonteMarca || '')) ? String(D.fonteMarca).trim() : '';
+  const F = marcaFonte ? [marcaFonte, marcaFonte.replace(/ /g, '+') + ':wght@400;500;600;700', 0] : (FONTES[D.fonte] || FONTES.manrope);
+  if (F[2]) document.body.classList.add('f-serif');
+  R.setProperty('--fd', `"${F[0]}", ${F[2] ? 'Georgia, serif' : 'system-ui, sans-serif'}`);
   const lk = document.createElement('link'); lk.rel = 'stylesheet';
-  lk.href = 'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..600&family=Manrope:wght@400;500;600&display=swap';
+  lk.href = `https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..600&family=${F[1]}&display=swap`;
   document.head.appendChild(lk);
 
   /* ---------- ajudantes ---------- */
@@ -186,6 +205,19 @@
   <footer><div class="box"><span>© ${new Date().getFullYear()} ${N}${cidade ? ' · ' + esc(cidade) : ''}</span><span>Feito pela Start</span></div></footer>
   <a class="wa" href="${esc(waLink(ola))}"${waAttr} aria-label="Falar no WhatsApp">${WA}</a>
   ${D.semSelo ? '' : '<div class="previa">Prévia · <b>Start</b></div>'}`;
+
+  /* ---------- cor tirada da logo (quando o briefing não trouxe cores) ---------- */
+  if (logo && !D.corDaMarca) {
+    const im = new Image(); im.crossOrigin = 'anonymous'; im.referrerPolicy = 'no-referrer';
+    im.onload = () => { try {
+      const c = document.createElement('canvas'); c.width = c.height = 40; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 40, 40);
+      const px = x.getImageData(0, 0, 40, 40).data, cont = {};
+      for (let i = 0; i < px.length; i += 4) { if (px[i + 3] < 200) continue; const r = px[i], g = px[i + 1], b = px[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 510, s = mx === mn ? 0 : (mx - mn) / (255 - Math.abs(mx + mn - 255)); if (s < .3 || l < .12 || l > .85) continue; const k = [r, g, b].map(v => Math.round(v / 24) * 24).join(','); cont[k] = (cont[k] || 0) + 1 + s; }
+      const best = Object.entries(cont).sort((a, b) => b[1] - a[1])[0];
+      if (best && best[1] > 20) { const h = '#' + best[0].split(',').map(v => Math.min(255, +v).toString(16).padStart(2, '0')).join(''); R.setProperty('--a', h); R.setProperty('--ai', luz(h) > .42 ? '#111' : '#fff'); }
+    } catch {} };
+    im.src = logo;
+  }
 
   /* ---------- abertura de cinema ---------- */
   const intro = document.getElementById('intro');

@@ -284,3 +284,80 @@ footer .box{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 /* destaque nos fundos claros usa o tom escuro da marca (o dourado claro é pros fundos escuros) */
 .luzfundo .ouro,.luzfundo2 .ouro{color:var(--bronze)}
 @media (max-width:560px){.prods{grid-template-columns:1fr 1fr;gap:10px}.prod .tx{padding:14px}.prod h3{font-size:16px}.prod p{font-size:13px}.prod button{height:40px;font-size:10px;letter-spacing:.1em}}
+
+/* =========================================================
+   VARIAÇÕES (cada prévia sorteia ou recebe uma) — pra não ficar tudo igual
+   tema: creme (padrão) · noite · cor · branco
+   ========================================================= */
+/* NOITE: tudo escuro, detalhes na cor da marca */
+body.t-noite{--creme:#0E0D0C;--creme2:#151412;--tinta:#F1EEE8;--mu:#A9A39A;--ln:rgba(255,255,255,.1);--bronze:color-mix(in srgb,var(--a) 60%,#E8D3A8);background:#0E0D0C;color-scheme:dark}
+body.t-noite .luzfundo{background:radial-gradient(60% 50% at 15% 10%,color-mix(in srgb,var(--a) 14%,transparent),transparent 70%),#0E0D0C}
+body.t-noite .luzfundo2{background:radial-gradient(70% 60% at 85% 0%,color-mix(in srgb,var(--a) 10%,transparent),transparent 70%),#151412}
+body.t-noite .cartao,body.t-noite .prod{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08);box-shadow:none}
+body.t-noite .btn.claro{color:#F1EEE8;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18)}
+body.t-noite .prod button,body.t-noite .ctrl button{color:#F1EEE8}
+body.t-noite .prod button:hover,body.t-noite .prod button.ok,body.t-noite .ctrl button:hover{background:var(--a);color:var(--ai);border-color:var(--a)}
+body.t-noite .ctrl .barra i{background:var(--bronze)}
+body.t-noite .topo.cheio{background:rgba(14,13,12,.8)}
+body.t-noite .topo.cheio .btn{color:#F1EEE8;background:rgba(255,255,255,.06)}
+body.t-noite .passo .bola{background:#0E0D0C}
+body.t-noite footer{background:#0E0D0C}
+body.t-noite .luzfundo .ouro,body.t-noite .luzfundo2 .ouro{color:var(--ouro)}
+body.t-noite .painel{color:var(--tinta)}
+body.t-noite .painel,body.t-noite .kpi,body.t-noite .bloco{background:#1b1a18}
+body.t-noite .painel main{background:#151412}
+body.t-noite .tela{color:#0A2233}
+
+/* COR: fundos tingidos com a cor da marca (tom pastel) */
+body.t-cor{--creme:color-mix(in srgb,var(--a) 9%,#FBF9F6);--creme2:color-mix(in srgb,var(--a) 16%,#F6F1EA);background:var(--creme)}
+body.t-cor .luzfundo{background:radial-gradient(60% 50% at 15% 10%,rgba(255,255,255,.75),transparent 70%),var(--creme)}
+body.t-cor .luzfundo2{background:radial-gradient(70% 60% at 85% 0%,rgba(255,255,255,.55),transparent 70%),var(--creme2)}
+body.t-cor .filme{background:var(--a)}
+body.t-cor .final{background:color-mix(in srgb,var(--a) 70%,#000)}
+body.t-cor .appsec{background:color-mix(in srgb,var(--a) 55%,#0b0b0b)}
+
+/* BRANCO: branco limpo, blocos fortes na cor da marca */
+body.t-branco{--creme:#FFFFFF;--creme2:#F5F5F3;--tinta:#111111;--mu:#5F5F5F;--ln:rgba(0,0,0,.09);--bronze:color-mix(in srgb,var(--a) 85%,#000)}
+body.t-branco .luzfundo{background:#fff}
+body.t-branco .luzfundo2{background:#F5F5F3}
+body.t-branco .cartao{background:#fff;border:1px solid rgba(0,0,0,.08);box-shadow:none;border-radius:6px}
+body.t-branco .cartao:hover{border-color:var(--a)}
+body.t-branco .cartao .n{display:inline-block;width:fit-content;background:var(--a);color:var(--ai);padding:4px 8px;border-radius:4px}
+body.t-branco .btn{border-radius:8px}
+body.t-branco .carr .ft,body.t-branco .prod{border-radius:6px}
+body.t-branco .final{background:var(--a);color:var(--ai)}
+body.t-branco .final .lead,body.t-branco .final .contato,body.t-branco .final .rot{color:var(--ai);opacity:.85}
+body.t-branco .final .semfoto{display:none}
+body.t-branco .final .ouro{color:var(--ai);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:8px}
+body.t-branco .h2{letter-spacing:-.045em}
+
+/* hero alinhado à esquerda (variação) */
+body.h-esq .hero{text-align:left;place-items:end start}
+body.h-esq .hero .box{align-items:flex-start}
+body.h-esq .hero h1{max-width:13ch;font-size:clamp(46px,8vw,112px)}
+body.h-esq .hero .fundo::after{background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.2) 70%),linear-gradient(180deg,transparent 50%,rgba(0,0,0,.5))}
+body.h-esq .rolar{left:auto;right:40px}
+
+/* fontes (variação) */
+body.f-serif h1,body.f-serif h2,body.f-serif h3,body.f-serif .manif .grande,body.f-serif .intro .frase,body.f-serif .passo b{font-weight:500;letter-spacing:-.02em}
+body.f-serif .hero h1{font-weight:400}
+
+/* abertura sem foto: muda conforme o tema, pra não ficar tudo escuro */
+body.sem-foto.t-cor .hero{background:color-mix(in srgb,var(--a) 75%,#000)}
+body.sem-foto.t-cor .hero .semfoto{background:radial-gradient(90% 80% at 25% 15%,color-mix(in srgb,var(--a) 85%,#fff),transparent 60%),radial-gradient(80% 70% at 90% 100%,color-mix(in srgb,var(--a) 60%,#000),transparent 70%),var(--a)}
+body.sem-foto.t-cor .hero .semfoto i{opacity:.35}
+body.sem-foto.t-cor .hero .ouro{color:#fff;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:10px}
+body.sem-foto.t-branco .hero,body.sem-foto.t-creme .hero{background:var(--creme);color:var(--tinta)}
+body.sem-foto.t-branco .hero .semfoto,body.sem-foto.t-creme .hero .semfoto{background:radial-gradient(60% 60% at 85% 20%,color-mix(in srgb,var(--a) 22%,transparent),transparent 70%),radial-gradient(50% 50% at 10% 90%,color-mix(in srgb,var(--a) 14%,transparent),transparent 70%),var(--creme)}
+body.sem-foto.t-branco .hero .semfoto i,body.sem-foto.t-creme .hero .semfoto i{opacity:.18}
+body.sem-foto.t-branco .hero .data,body.sem-foto.t-creme .hero .data{color:var(--mu)}
+body.sem-foto.t-branco .hero .sub,body.sem-foto.t-creme .hero .sub{color:var(--mu)}
+body.sem-foto.t-branco .hero .ouro,body.sem-foto.t-creme .hero .ouro{color:var(--a)}
+body.sem-foto.t-branco .hero .btn,body.sem-foto.t-creme .hero .btn{color:var(--ai);background:var(--a);border-color:var(--a);backdrop-filter:none}
+body.sem-foto.t-branco .rolar,body.sem-foto.t-creme .rolar{background:linear-gradient(var(--tinta),transparent)}
+body.sem-foto.t-branco .topo:not(.cheio) .marca,body.sem-foto.t-creme .topo:not(.cheio) .marca{color:var(--tinta)}
+body.sem-foto.t-branco .topo:not(.cheio) nav a,body.sem-foto.t-creme .topo:not(.cheio) nav a{color:var(--mu)}
+body.sem-foto.t-branco .topo:not(.cheio) .btn,body.sem-foto.t-creme .topo:not(.cheio) .btn{color:var(--tinta);background:rgba(255,255,255,.6);border-color:var(--ln)}
+/* faixa "filme" sem foto: na cor da marca */
+body.sem-foto .filme .semfoto{background:radial-gradient(80% 90% at 20% 20%,color-mix(in srgb,var(--a) 85%,#fff),transparent 60%),color-mix(in srgb,var(--a) 80%,#000)}
+body.sem-foto.t-cor .hero .fundo::after,body.sem-foto.t-branco .hero .fundo::after,body.sem-foto.t-creme .hero .fundo::after{display:none}
