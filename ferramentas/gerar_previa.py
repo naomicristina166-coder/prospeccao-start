@@ -89,6 +89,7 @@ def montar(lead, textos):
         'oferta': oferta,
         # versão básica (o robô deve mandar textos melhores no textos.json)
         'frase': cidade,
+        'tag': ' · '.join(x for x in [(d.get('niche') or '').strip().capitalize(), cidade] if x),
         'titulo': f"{marca.get('segmento') or d.get('name')}{' em ' + cidade if cidade else ''}",
         'sub': f"Conheça a {d.get('name')} e fale com a gente pelo WhatsApp.",
         'cta': 'Chamar no WhatsApp',
