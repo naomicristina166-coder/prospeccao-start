@@ -877,7 +877,7 @@ document.addEventListener('change', async e => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape') ['sheet','csheet','psheet','prsheet','brsheet','mksheet'].forEach(id => $(id).hidden = true); });
 
 /* ================= abas ================= */
-const TABS = ['prospeccao','previas','clientes','vencimentos','financas','ajuda'];
+const TABS = ['prospeccao','previas','modelos','clientes','vencimentos','financas','ajuda'];
 function showTab(){
   const h = location.hash.slice(1), cur = TABS.includes(h) ? h : 'prospeccao';
   TABS.forEach(k => { $('v-' + k).hidden = k !== cur; document.querySelector(`[data-tab="${k}"]`).setAttribute('aria-selected', String(k === cur)); });

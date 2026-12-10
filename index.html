@@ -158,6 +158,30 @@ tr.tot td{font-weight:700;border-top:2px solid var(--line)}
 .install{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:14px;color:var(--muted)}
 .install b{color:var(--ink)}
 @media (max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}.bar{grid-template-columns:52px 1fr 90px}}
+/* aba Modelos */
+.mdgrid{display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:16px;align-items:start}
+.mdside{gap:14px}
+.mdform{display:grid;gap:10px}
+.mdf{display:grid;gap:4px}.mdf span,.mdlbl{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.mdlbl{display:block;margin-bottom:6px}
+.mdf input,.mdf select{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;width:100%;min-width:0}
+.mdcor{display:flex;gap:8px;align-items:center}
+.mdcor input[type=color]{width:56px;height:40px;padding:3px;cursor:pointer}
+.mdwrap{flex-wrap:wrap;overflow:visible}
+.chip.sm{padding:6px 11px;font-size:13px}
+.mdacts{display:grid;gap:8px}
+.mdprev{position:sticky;top:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.mdbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.mdtela{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:#fff}
+.mdtela iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;background:#fff}
+.mdtela.cel{max-width:390px;margin:0 auto;width:100%;border-radius:28px;border:6px solid #222}
+.mdgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.mdthumb{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;color:var(--ink)}
+.mdthumb.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.mdthumb span{font-size:12px;color:var(--muted)}
+.mdmini{position:relative;width:100%;aspect-ratio:16/10;overflow:hidden;border-radius:8px;margin-bottom:8px;background:#fff;pointer-events:none}
+.mdmini iframe{position:absolute;top:0;left:0;width:1280px;height:800px;border:0;transform:scale(var(--s,.17));transform-origin:0 0}
+@media (max-width:860px){.mdgrid{grid-template-columns:1fr}.mdprev{position:static;order:-1}}
 </style>
 </head>
 <body>
@@ -193,6 +217,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--line)}
   <nav class="tabs" role="tablist" aria-label="Seções">
     <button class="tab" role="tab" data-tab="prospeccao">Prospecção</button>
     <button class="tab" role="tab" data-tab="previas">Prévias <span class="badge" id="pvBadge" hidden></span></button>
+    <button class="tab" role="tab" data-tab="modelos">Modelos</button>
     <button class="tab" role="tab" data-tab="clientes">Clientes</button>
     <button class="tab" role="tab" data-tab="vencimentos">Vencimentos <span class="badge" id="rnBadge" hidden></span></button>
     <button class="tab" role="tab" data-tab="financas">Finanças</button>
@@ -220,6 +245,32 @@ tr.tot td{font-weight:700;border-top:2px solid var(--line)}
     <section class="list" id="pvTodo"></section>
     <div class="secth"><h2>✅ Prontas</h2><span class="meta">é só copiar o link e mandar</span></div>
     <section class="list" id="pvDone"></section>
+  </section>
+
+  <section class="view" id="v-modelos" hidden>
+    <p class="sub">Monte uma prévia na hora pra mostrar na ligação ou mandar no WhatsApp: escolha o tipo, digite o nome, troque o estilo e a cor. Gostou? Copie o pedido pro Claude e ele deixa com a cara real da empresa.</p>
+    <nav class="chips" aria-label="Tipo de modelo">
+      <button type="button" class="chip on" data-modo="site">🌐 Sites</button>
+      <button type="button" class="chip" data-modo="vendas">🎯 Páginas de vendas (infoproduto)</button>
+    </nav>
+    <div class="mdgrid">
+      <div class="card mdside">
+        <div id="mdForm" class="mdform"></div>
+        <div><span class="mdlbl">Estilo</span><div class="chips mdwrap" id="mdEstilos"></div></div>
+        <div class="mdacts">
+          <button type="button" class="btn" id="mdCopiar">Copiar link da prévia</button>
+          <button type="button" class="btn ghost" id="mdAbrir">Abrir em tela cheia</button>
+          <button type="button" class="btn ghost" id="mdClaude">Copiar pedido pro Claude</button>
+        </div>
+        <p class="meta" id="mdLink"></p>
+      </div>
+      <div class="mdprev">
+        <div class="mdbar"><span class="meta">Assim o cliente vê</span><div class="chips"><button type="button" class="chip sm on" data-aparelho="pc">💻 Computador</button><button type="button" class="chip sm" data-aparelho="cel">📱 Celular</button></div></div>
+        <div class="mdtela" id="mdTela"><iframe id="mdFrame" title="Prévia do modelo"></iframe></div>
+      </div>
+    </div>
+    <div class="secth"><h2>Todos os estilos com esse nome</h2><span class="meta">toque num estilo pra usar</span></div>
+    <div class="mdgal" id="mdGal"></div>
   </section>
 
   <section class="view" id="v-clientes" hidden>
@@ -261,6 +312,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--line)}
         <li><b>Cada empresa ganha uma nota</b>, tipo nota de prova: 🔥 <b>Quente</b> precisa muito, chame primeiro · <b>Morna</b> talvez precise · <b>Fria</b> precisa pouco.</li>
         <li><b>Cada empresa fica num serviço</b> (Site, Catálogo, Aplicativo, Gestão ou Automação). Toque no serviço lá em cima pra ver só as empresas dele.</li>
         <li><b>WhatsApp</b> abre a conversa já com a mensagem pronta. Depois, <b>Montar proposta</b> gera a proposta do serviço (texto ou PDF) com o que está incluso, prazo e valor.</li>
+        <li><b>🧩 Modelos</b>: prévias prontas na hora. Escolha <b>Sites</b> (12 nichos × 6 estilos) ou <b>Páginas de vendas</b> de infoproduto (6 tipos × 5 estilos), digite o nome da empresa ou do produto, troque estilo e cor e toque em <b>Copiar link da prévia</b> pra mandar. Pra versão com logo, fotos e textos reais, toque em <b>Copiar pedido pro Claude</b> e cole na conversa com o Claude.</li>
         <li><b>✨ Prévias</b>: toque em <b>Pedir prévia</b> na empresa que vai abordar. Ela vai pra aba <b>Prévias</b>; quando ficar pronta, o link aparece lá pra copiar e mandar.</li>
         <li><b>🔎 Briefing da marca</b>: as empresas novas já chegam toda manhã <b>com o briefing pronto</b>, e as antigas vão sendo completadas pelo robô (8 por dia). Se precisar de uma específica antes, toque em <b>Puxar briefing da marca</b> e o robô pesquisa a empresa sozinho (site, Instagram, iFood, Google): o que vende, pra quem, tom de voz, logo, cores, fontes e o que falta no digital dela. Fica pronto na manhã seguinte (ou na hora, se a Naomi pedir ao Claude), fica salvo na empresa e a proposta já sai personalizada com ele. Ao pedir uma prévia, o briefing da marca é pedido junto.</li>
         <li><b>📝 Briefing</b>: na conversa, faça as perguntas e anote. Dá pra copiar as perguntas e mandar pra empresa responder.</li>
@@ -433,5 +485,6 @@ tr.tot td{font-weight:700;border-top:2px solid var(--line)}
 <div class="toast" id="toast" hidden></div>
 
 <script type="module" src="app.js"></script>
+<script type="module" src="modelos-aba.js"></script>
 </body>
 </html>

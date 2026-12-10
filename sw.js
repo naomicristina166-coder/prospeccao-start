@@ -1,6 +1,6 @@
 // Guarda a "casca" do app pra abrir rápido; os dados sempre vêm do Supabase.
-const CACHE = 'start-v13';
-const SHELL = ['./', 'index.html', 'app.js', 'db.js', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
+const CACHE = 'start-v14';
+const SHELL = ['./', 'index.html', 'app.js', 'db.js', 'config.js', 'modelos-aba.js', 'modelos/catalogo.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {
