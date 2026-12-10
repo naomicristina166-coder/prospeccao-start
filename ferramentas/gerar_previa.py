@@ -73,7 +73,7 @@ def montar(lead, textos):
         servico = 'site'  # automação ainda não tem prévia própria: vai como site
     cores = escolher_cor(ident.get('cores'))
     oferta = [str(o) for o in (marca.get('oferta') or []) if o][:8]
-    cidade = re.sub(r'/[A-Z]{2}$', '', d.get('city') or '').strip()
+    cidade = re.sub(r'/[A-Z]{2}\b', '', d.get('city') or '').strip()
 
     p = {
         'nome': d.get('name') or 'Sua empresa',
