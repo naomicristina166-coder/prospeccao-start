@@ -169,13 +169,13 @@ section{position:relative;padding:clamp(100px,13vw,170px) 0}
 
 /* resultados */
 .resultados{background:var(--parede2)}
-.galeria{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:64px;max-width:900px;margin-left:auto;margin-right:auto}
+.galeria{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:64px}
 .galeria figure{margin:0;text-align:center}
 .galeria .ft{aspect-ratio:3/4;border-radius:999px 999px 18px 18px;overflow:hidden;border:1px solid rgba(184,131,74,.4);box-shadow:0 30px 60px -36px rgba(74,26,32,.5);background:var(--areia)}
 .galeria img{width:100%;height:100%;object-fit:cover;transition:transform 1.4s cubic-bezier(.2,.8,.2,1)}
 .galeria figure:hover img{transform:scale(1.07)}
 .galeria figcaption{margin-top:16px;font-family:var(--fd);font-size:22px;font-style:italic;color:var(--vinho)}
-.galeria figure:nth-child(2){margin-top:60px}
+.galeria figure:nth-child(even){margin-top:60px}
 
 /* faixa cinema */
 .cinema{position:relative;height:min(82vh,680px);overflow:hidden;background:var(--vinho);color:#F6ECDF;display:grid;place-items:center;text-align:center}
@@ -230,8 +230,8 @@ footer .box{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
   .retrato .lotus-selo{width:80px;height:80px;left:-22px}.retrato .lotus-selo svg{width:44px}
   .retrato .card{right:-14px}
   .grupos,.passos{grid-template-columns:1fr}
-  .galeria{grid-template-columns:1fr 1fr 1fr;gap:12px}
-  .galeria figure:nth-child(2){margin-top:30px}
+  .galeria{grid-template-columns:1fr 1fr;gap:14px}
+  .galeria figure:nth-child(even){margin-top:30px}
   .galeria figcaption{font-size:16px}
   .parede{max-width:380px;margin:0 auto}
 }
@@ -347,7 +347,8 @@ footer .box{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
   <p class="rot entra">Resultados</p>
   <h2 class="h2 entra vinho" style="margin-top:18px">O que sai <span class="ouro it">daqui</span>.</h2>
   <div class="galeria">
-    <figure class="entra"><div class="ft"><img src="img/brow.jpg" alt="Resultado de brow lamination" loading="lazy"></div><figcaption>Brow lamination</figcaption></figure>
+    <figure class="entra"><div class="ft"><img src="img/design-personalizado.jpg" alt="Design personalizado de sobrancelhas" loading="lazy" style="object-position:50% 50%"></div><figcaption>Design personalizado</figcaption></figure>
+    <figure class="entra" style="transition-delay:.1s"><div class="ft"><img src="img/brow.jpg" alt="Resultado de brow lamination" loading="lazy"></div><figcaption>Brow lamination</figcaption></figure>
     <figure class="entra" style="transition-delay:.1s"><div class="ft"><img src="img/design.jpg" alt="Design de sobrancelhas" loading="lazy"></div><figcaption>Design de sobrancelhas</figcaption></figure>
     <figure class="entra" style="transition-delay:.2s"><div class="ft"><img src="img/cuidado.jpg" alt="Atendimento no studio" loading="lazy"></div><figcaption>Cuidado de perto</figcaption></figure>
   </div>
