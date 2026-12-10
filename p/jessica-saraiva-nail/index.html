@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Jéssica Saraiva · Nail Design · Asa Norte</title>
+<meta name="description" content="Unhas em gel, esmaltação e manicure no Liberty Mall, Asa Norte. Agende pelo WhatsApp.">
+<meta property="og:title" content="Jéssica Saraiva · Nail Design">
+<meta property="og:description" content="Unhas em gel, esmaltação e manicure no Liberty Mall, Asa Norte.">
+<meta name="theme-color" content="#F3EBE1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&family=Pinyon+Script&display=swap">
+<style>
+:root{
+  --bege:#F4ECE2;--areia:#EADFCF;--nude:#DCC6B1;--cafe:#3A2E26;--mu:#7D6B5D;--ln:rgba(58,46,38,.14);
+  --ouro:#B8913F;--ouro2:#D9B76C;
+  --folha:linear-gradient(115deg,#8A6A2C 0%,#C9A14E 22%,#E6C77E 42%,#D3AB58 58%,#9C7733 78%,#D9B76C 100%);
+  --fd:"Cormorant Garamond",Georgia,serif;--fb:"Jost",system-ui,sans-serif;--fs:"Pinyon Script",cursive;
+  --unha:#D8B5A0;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bege);color:var(--cafe);font-family:var(--fb);font-weight:300;font-size:17px;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body.travado{overflow:hidden}
+a{color:inherit}
+h1,h2,h3{font-family:var(--fd);font-weight:400;margin:0;line-height:1.02;letter-spacing:-.01em}
+p{margin:0}
+svg{display:block}
+.box{width:min(1160px,100% - 48px);margin:0 auto}
+section{position:relative;padding:clamp(100px,13vw,170px) 0}
+.rot{font-size:12px;letter-spacing:.38em;text-transform:uppercase;font-weight:400;color:var(--ouro)}
+.ouro{background:var(--folha);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brilho 7s ease-in-out infinite}
+@keyframes brilho{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.it{font-style:italic}
+.linha-ouro{height:1px;background:var(--folha);background-size:200% 100%;animation:brilho 6s infinite}
+
+/* grão de filme */
+.grao{position:fixed;inset:-50%;z-index:90;pointer-events:none;opacity:.045;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grao 1s steps(6) infinite}
+@keyframes grao{0%,100%{transform:none}25%{transform:translate(-4%,3%)}50%{transform:translate(3%,-5%)}75%{transform:translate(-6%,-2%)}}
+
+/* poeira dourada */
+#poeira{position:fixed;inset:0;z-index:2;pointer-events:none}
+
+/* ---------- abertura ---------- */
+.intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;cursor:pointer}
+.intro .cortina{position:absolute;top:0;bottom:0;width:50.5%;background:#EFE5D8;transition:transform 1.6s cubic-bezier(.77,0,.18,1)}
+.intro .cortina.e{left:0;box-shadow:inset -40px 0 80px -40px rgba(120,90,50,.25)}
+.intro .cortina.d{right:0;box-shadow:inset 40px 0 80px -40px rgba(120,90,50,.25)}
+.intro .meio{position:relative;z-index:2;text-align:center;transition:opacity .8s,filter .9s,transform 1.6s}
+.mono{width:96px;height:96px;margin:0 auto 26px;position:relative}
+.mono svg{width:100%;height:100%}
+.mono circle{stroke-dasharray:290;stroke-dashoffset:290;animation:traco 1.6s .2s cubic-bezier(.6,0,.2,1) forwards}
+.mono text{opacity:0;animation:surge 1s 1s forwards}
+@keyframes traco{to{stroke-dashoffset:0}}
+.intro .nome{font-family:var(--fs);font-size:clamp(46px,8vw,84px);line-height:1;color:var(--cafe)}
+.intro .nome span{display:inline-block;opacity:0;filter:blur(8px);transform:translateY(10px);animation:letra .9s forwards}
+.intro .sub{margin-top:14px;font-size:12px;letter-spacing:.5em;text-transform:uppercase;color:var(--ouro);opacity:0;animation:surge 1s 1.9s forwards}
+.intro .pular{position:absolute;bottom:24px;right:26px;z-index:3;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:#a8968a}
+.intro.abre{pointer-events:none}
+.intro.abre .cortina.e{transform:translateX(-101%)}
+.intro.abre .cortina.d{transform:translateX(101%)}
+.intro.abre .meio{opacity:0;filter:blur(8px);transform:scale(1.06)}
+.intro.abre .pular{opacity:0}
+@keyframes letra{to{opacity:1;filter:blur(0);transform:none}}
+@keyframes surge{to{opacity:1}}
+
+/* ---------- topo ---------- */
+.topo{position:fixed;top:0;left:0;right:0;z-index:50;padding:22px 0;transition:all .5s}
+.topo.cheio{background:rgba(244,236,226,.82);backdrop-filter:blur(16px);padding:12px 0;border-bottom:1px solid var(--ln)}
+.topo .box{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.marca{display:flex;align-items:center;gap:14px;text-decoration:none}
+.marca .m{width:42px;height:42px}
+.marca b{font-family:var(--fs);font-weight:400;font-size:28px;line-height:1}
+.marca small{display:block;font-size:9px;letter-spacing:.42em;text-transform:uppercase;color:var(--ouro);margin-top:2px}
+.topo nav{display:flex;gap:34px;font-size:12px;letter-spacing:.22em;text-transform:uppercase}
+.topo nav a{text-decoration:none;color:var(--mu);transition:color .3s}
+.topo nav a:hover{color:var(--ouro)}
+.btn{display:inline-flex;align-items:center;gap:12px;height:56px;padding:0 32px;border-radius:999px;text-decoration:none;font-size:12px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:#fff;background:var(--folha);background-size:200% 100%;box-shadow:0 14px 34px -14px rgba(156,119,51,.7);transition:background-position .8s,transform .4s,box-shadow .4s;position:relative;overflow:hidden}
+.btn:hover{background-position:100% 0;transform:translateY(-2px);box-shadow:0 20px 44px -14px rgba(156,119,51,.85)}
+.btn.vazado{background:transparent;color:var(--cafe);border:1px solid var(--ouro);box-shadow:none}
+.btn.vazado:hover{background:rgba(184,145,63,.08)}
+.btn svg{width:18px;height:18px}
+.topo .btn{height:44px;padding:0 22px;font-size:11px}
+
+/* ---------- hero ---------- */
+.hero{min-height:100svh;display:grid;align-items:center;padding:120px 0 80px;overflow:hidden;
+  background:radial-gradient(60% 70% at 78% 40%,#F9F1E6 0%,transparent 60%),radial-gradient(50% 60% at 10% 100%,#E6D6C1 0%,transparent 70%),var(--bege)}
+.hero .box{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;position:relative;z-index:3}
+.hero .rot{display:flex;align-items:center;gap:14px}
+.hero .rot::before{content:"";width:46px;height:1px;background:var(--folha)}
+.hero h1{font-size:clamp(54px,8.4vw,124px);margin:26px 0 28px;font-weight:300}
+.hero h1 .p{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.12em;margin-bottom:-.12em}
+.hero h1 .p>span{display:inline-block;transform:translateY(110%);transition:transform 1.3s cubic-bezier(.2,.8,.2,1)}
+.hero.on h1 .p>span{transform:none}
+.hero .lead{font-size:clamp(17px,1.5vw,19px);color:var(--mu);max-width:42ch}
+.hero .acoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:40px}
+.hero .onde{margin-top:34px;display:flex;align-items:center;gap:12px;font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--mu)}
+.hero .onde svg{width:18px;height:18px;color:var(--ouro)}
+.entra{opacity:0;transform:translateY(30px);transition:opacity 1.2s ease,transform 1.3s cubic-bezier(.2,.8,.2,1)}
+.entra.on{opacity:1;transform:none}
+
+/* arte das unhas */
+.arte{position:relative;aspect-ratio:1/1.05;width:100%}
+.arco{position:absolute;inset:6% 4%;border-radius:50% 50% 46% 46%/56% 56% 44% 44%;background:radial-gradient(70% 70% at 50% 35%,#FBF4EA,#E9D9C4 70%);box-shadow:inset 0 0 0 1px rgba(184,145,63,.35),0 60px 120px -60px rgba(120,90,50,.45)}
+.arco::after{content:"";position:absolute;inset:-14px;border-radius:inherit;border:1px solid rgba(184,145,63,.35)}
+.leque{position:absolute;left:50%;bottom:16%;width:0;height:0}
+.unha-w{position:absolute;bottom:0;left:0;transform-origin:50% 100%;transition:transform 1.6s cubic-bezier(.2,.8,.2,1)}
+.unha-w svg{width:clamp(56px,7.5vw,96px);height:auto;filter:drop-shadow(0 18px 24px rgba(90,60,30,.25));transform:translateX(-50%)}
+.unha-w .base{transition:fill .8s}
+.unha-w .luz{animation:reflexo 5.5s ease-in-out infinite}
+@keyframes reflexo{0%,100%{opacity:.25;transform:translateY(8px)}50%{opacity:.85;transform:translateY(-6px)}}
+.selo{position:absolute;right:2%;top:8%;width:128px;height:128px;animation:gira 26s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.selo text{font-family:var(--fb);font-size:10.5px;letter-spacing:.34em;text-transform:uppercase;fill:var(--ouro)}
+.flutua{position:absolute;left:4%;bottom:8%;background:rgba(255,255,255,.75);backdrop-filter:blur(10px);border:1px solid rgba(184,145,63,.35);border-radius:16px;padding:14px 18px;font-size:13px;box-shadow:0 20px 40px -24px rgba(90,60,30,.4);animation:boia 6s ease-in-out infinite}
+.flutua b{display:block;font-family:var(--fd);font-size:20px;font-weight:500}
+@keyframes boia{50%{transform:translateY(-10px)}}
+
+/* faixa que corre */
+.corre{padding:30px 0;border-block:1px solid var(--ln);overflow:hidden;background:var(--areia)}
+.corre .trilho{display:flex;gap:50px;width:max-content;animation:corre 46s linear infinite;align-items:center}
+.corre span{font-family:var(--fd);font-style:italic;font-size:clamp(30px,4vw,52px);white-space:nowrap;color:var(--cafe)}
+.corre i{font-style:normal;color:var(--ouro);font-size:22px}
+@keyframes corre{to{transform:translateX(-50%)}}
+
+/* manifesto */
+.manif{text-align:center}
+.manif .grande{font-family:var(--fd);font-size:clamp(32px,4.4vw,58px);line-height:1.22;max-width:24ch;margin:30px auto 0;font-weight:400}
+.manif .grande span{opacity:.15;transition:opacity .4s}
+.manif .grande span.acesa{opacity:1}
+.manif .grande em{font-style:italic}
+.assin{font-family:var(--fs);font-size:44px;color:var(--ouro);margin-top:34px}
+
+/* carta de serviços */
+.carta{background:var(--areia)}
+.carta .topo-c{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap}
+.h2{font-size:clamp(44px,6.4vw,88px);font-weight:300}
+.grupos{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:70px}
+.grupo{background:rgba(255,255,255,.55);border:1px solid rgba(184,145,63,.28);border-radius:200px 200px 22px 22px;padding:64px 30px 34px;position:relative;overflow:hidden;transition:transform .7s cubic-bezier(.2,.8,.2,1),box-shadow .7s}
+.grupo:hover{transform:translateY(-8px);box-shadow:0 40px 70px -40px rgba(120,90,50,.45)}
+.grupo::before{content:"";position:absolute;inset:10px;border-radius:190px 190px 16px 16px;border:1px solid rgba(184,145,63,.22);pointer-events:none}
+.grupo .ic{width:54px;height:54px;margin:0 auto 18px;color:var(--ouro)}
+.grupo h3{font-size:34px;text-align:center;font-style:italic}
+.grupo .tag{text-align:center;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--mu);margin:6px 0 26px}
+.serv{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:10px;padding:14px 0;border-top:1px solid var(--ln)}
+.serv b{font-weight:400;font-size:16px}
+.serv .pont{border-bottom:1px dotted rgba(58,46,38,.3);transform:translateY(-4px)}
+.serv .v{font-family:var(--fd);font-style:italic;font-size:17px;color:var(--ouro)}
+.serv small{grid-column:1/-1;color:var(--mu);font-size:13px;margin-top:-4px}
+.nota{text-align:center;margin-top:44px;color:var(--mu);font-size:14px}
+
+/* formatos + cores */
+.formatos .cab{text-align:center}
+.vitrine{margin-top:64px;display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+.fmt{text-align:center;cursor:pointer}
+.fmt .pedestal{height:250px;border-radius:999px 999px 18px 18px;background:linear-gradient(180deg,#FBF5EC,#EADCCA);border:1px solid rgba(184,145,63,.25);display:grid;place-items:center;transition:transform .6s cubic-bezier(.2,.8,.2,1),box-shadow .6s,background .6s}
+.fmt:hover .pedestal,.fmt.on .pedestal{transform:translateY(-10px);box-shadow:0 30px 60px -30px rgba(120,90,50,.5)}
+.fmt.on .pedestal{background:linear-gradient(180deg,#FFF9F0,#E7D3B8);border-color:var(--ouro)}
+.fmt svg{width:74px;filter:drop-shadow(0 14px 18px rgba(90,60,30,.25))}
+.fmt .base{transition:fill .8s}
+.fmt b{display:block;margin-top:18px;font-family:var(--fd);font-size:24px;font-weight:400;font-style:italic}
+.fmt small{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--mu)}
+.tons{display:flex;justify-content:center;flex-wrap:wrap;gap:14px;margin-top:56px;align-items:center}
+.tons span{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--mu);margin-right:8px}
+.tom{width:44px;height:44px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(184,145,63,.45),0 8px 18px -8px rgba(90,60,30,.5);cursor:pointer;transition:transform .3s}
+.tom:hover,.tom.on{transform:scale(1.15)}
+.tom.on{box-shadow:0 0 0 2px var(--ouro),0 8px 18px -8px rgba(90,60,30,.5)}
+.tom-nome{text-align:center;margin-top:16px;font-family:var(--fd);font-style:italic;font-size:22px;min-height:30px}
+
+/* faixa cinema */
+.cinema{position:relative;height:min(82vh,680px);overflow:hidden;background:#2B221C;color:#F4ECE2;display:grid;place-items:center;text-align:center}
+.cinema .fundo{position:absolute;inset:-15% 0;background:
+  radial-gradient(40% 50% at 30% 40%,rgba(217,183,108,.35),transparent 70%),
+  radial-gradient(35% 45% at 75% 65%,rgba(220,198,177,.25),transparent 70%),
+  repeating-linear-gradient(120deg,transparent 0 60px,rgba(217,183,108,.05) 60px 61px),#2B221C;will-change:transform}
+.cinema h2{position:relative;font-size:clamp(46px,7.4vw,112px);font-weight:300;max-width:14ch}
+.cinema p{position:relative;margin-top:24px;color:#CDBBA8;letter-spacing:.3em;text-transform:uppercase;font-size:12px}
+
+/* experiência */
+.passos{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:70px}
+.passo{padding:38px 30px;border-top:1px solid var(--ouro);position:relative}
+.passo .n{font-family:var(--fd);font-style:italic;font-size:64px;line-height:1;color:transparent;-webkit-text-stroke:1px var(--ouro)}
+.passo h3{font-size:30px;margin:18px 0 10px}
+.passo p{color:var(--mu)}
+
+/* onde */
+.onde-sec{background:var(--areia)}
+.onde-sec .box{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.mapa{aspect-ratio:1/1;border-radius:50%;position:relative;background:radial-gradient(circle,#FBF5EC,#E5D5BF);border:1px solid rgba(184,145,63,.35);overflow:hidden}
+.mapa svg{position:absolute;inset:0;width:100%;height:100%}
+.mapa .pino{position:absolute;left:50%;top:46%;transform:translate(-50%,-100%);width:46px;color:var(--ouro);animation:quica 2.4s ease-in-out infinite}
+@keyframes quica{50%{transform:translate(-50%,-115%)}}
+.mapa .onda{position:absolute;left:50%;top:46%;width:30px;height:12px;border-radius:50%;border:1px solid var(--ouro);transform:translate(-50%,-50%);animation:onda 2.4s infinite}
+@keyframes onda{to{width:160px;height:64px;opacity:0}}
+.info{display:grid;gap:16px;margin-top:34px}
+.info div{display:flex;gap:16px;align-items:center;padding:18px 22px;background:rgba(255,255,255,.6);border:1px solid rgba(184,145,63,.25);border-radius:16px}
+.info svg{width:22px;height:22px;color:var(--ouro);flex:none}
+.info b{display:block;font-weight:500}
+.info span{color:var(--mu);font-size:14px}
+
+/* final */
+.final{background:#2B221C;color:#F4ECE2;text-align:center;overflow:hidden}
+.final::before{content:"";position:absolute;inset:0;background:radial-gradient(50% 60% at 50% 0%,rgba(217,183,108,.28),transparent 70%)}
+.final .box{position:relative}
+.final .assin{font-size:clamp(54px,9vw,110px);margin:10px 0 0;line-height:1}
+.final h2{font-size:clamp(40px,5.6vw,72px);font-weight:300;margin:16px 0 22px}
+.final p{color:#CDBBA8;max-width:44ch;margin:0 auto 40px}
+footer{background:#241C17;color:#9C8B7D;font-size:13px;padding:30px 0 110px}
+footer .box{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+
+.wa{position:fixed;right:20px;bottom:20px;z-index:70;width:60px;height:60px;border-radius:50%;background:#25D366;color:#fff;display:grid;place-items:center;box-shadow:0 14px 34px -10px rgba(37,211,102,.7)}
+.wa svg{width:30px;height:30px}
+.previa{position:fixed;left:16px;bottom:16px;z-index:70;background:#0A0A0A;color:#fff;font:600 12px/1 system-ui,sans-serif;padding:9px 13px;border-radius:999px;border:1px solid #E0141E}
+.previa b{color:#FF4A4F}
+
+@media (max-width:900px){
+  .topo nav{display:none}
+  .hero .box,.onde-sec .box{grid-template-columns:1fr}
+  .hero .arte{max-width:440px;margin:0 auto;order:-1;margin-top:10px}
+  .grupos,.passos{grid-template-columns:1fr}
+  .vitrine{grid-template-columns:repeat(5,minmax(120px,1fr));overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
+  .fmt{scroll-snap-align:center}
+  .fmt .pedestal{height:200px}
+  .mapa{max-width:380px;margin:0 auto}
+  .selo{width:96px;height:96px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.entra,.hero h1 .p>span{opacity:1;transform:none}.manif .grande span{opacity:1}.intro{display:none}}
+</style>
+</head>
+<body class="travado">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8A6A2C"/><stop offset=".45" stop-color="#F4DFA4"/><stop offset="1" stop-color="#9C7733"/></linearGradient></defs></svg>
+<canvas id="poeira"></canvas>
+<div class="grao"></div>
+
+<!-- abertura -->
+<div class="intro" id="intro" aria-hidden="true">
+  <div class="cortina e"></div><div class="cortina d"></div>
+  <div class="meio">
+    <div class="mono"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="url(#g1)" stroke-width="1.2"/><text x="50" y="63" text-anchor="middle" font-family="Pinyon Script, cursive" font-size="40" fill="url(#g1)">JS</text></svg></div>
+    <div class="nome" id="introNome"></div>
+    <div class="sub">Nail Design · Asa Norte</div>
+  </div>
+  <span class="pular">Toque pra entrar</span>
+</div>
+
+<header class="topo" id="topo"><div class="box">
+  <a class="marca" href="#"><svg class="m" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="url(#g1)" stroke-width="2"/><text x="50" y="63" text-anchor="middle" font-family="Pinyon Script, cursive" font-size="40" fill="url(#g1)">JS</text></svg><span><b>Jéssica Saraiva</b><small>Nail Design</small></span></a>
+  <nav><a href="#servicos">Serviços</a><a href="#formatos">Formatos</a><a href="#experiencia">Experiência</a><a href="#onde">Onde estamos</a></nav>
+  <a class="btn" href="https://wa.me/5561999654477?text=Ol%C3%A1%2C%20J%C3%A9ssica!%20Quero%20agendar%20um%20hor%C3%A1rio%20%F0%9F%92%85" target="_blank" rel="noopener">Agendar</a>
+</div></header>
+
+<!-- hero -->
+<section class="hero" id="hero"><div class="box">
+  <div>
+    <p class="rot entra">Nail Design · Liberty Mall</p>
+    <h1 id="h1"></h1>
+    <p class="lead entra">Unhas em gel, esmaltação e manicure feitas com calma e capricho, no formato e no tom que valorizam a sua mão.</p>
+    <div class="acoes entra">
+      <a class="btn" href="https://wa.me/5561999654477?text=Ol%C3%A1%2C%20J%C3%A9ssica!%20Quero%20agendar%20um%20hor%C3%A1rio%20%F0%9F%92%85" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.4-.3Z"/></svg>Agendar horário</a>
+      <a class="btn vazado" href="#servicos">Ver serviços</a>
+    </div>
+    <div class="onde entra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Liberty Mall · Asa Norte · Brasília</div>
+  </div>
+  <div class="arte entra" id="arte">
+    <div class="arco"></div>
+    <svg class="selo" viewBox="0 0 128 128"><defs><path id="circ" d="M64,64 m-50,0 a50,50 0 1,1 100,0 a50,50 0 1,1 -100,0"/></defs><text><textPath href="#circ">Feito com calma · Feito com capricho ·</textPath></text><text x="64" y="72" text-anchor="middle" font-family="Pinyon Script, cursive" font-size="26" style="letter-spacing:0;text-transform:none">JS</text></svg>
+    <div class="leque" id="leque"></div>
+    <div class="flutua"><b>Unhas em gel</b>no formato que é a sua cara</div>
+  </div>
+</div></section>
+
+<div class="corre" aria-hidden="true"><div class="trilho">
+  <span>Unhas em gel</span><i>✦</i><span>Esmaltação em gel</span><i>✦</i><span>Manicure</span><i>✦</i><span>Pedicure</span><i>✦</i><span>Manutenção</span><i>✦</i><span>Nail art</span><i>✦</i>
+  <span>Unhas em gel</span><i>✦</i><span>Esmaltação em gel</span><i>✦</i><span>Manicure</span><i>✦</i><span>Pedicure</span><i>✦</i><span>Manutenção</span><i>✦</i><span>Nail art</span><i>✦</i>
+</div></div>
+
+<!-- manifesto -->
+<section class="manif"><div class="box">
+  <p class="rot entra">O meu jeito de cuidar</p>
+  <p class="grande" id="grande">Cada unha é desenhada com calma, no formato que valoriza a sua mão e no tom que combina com você. Um momento só seu, no coração da Asa Norte.</p>
+  <p class="assin entra">Jéssica Saraiva</p>
+</div></section>
+
+<!-- carta de serviços -->
+<section class="carta" id="servicos"><div class="box">
+  <div class="topo-c">
+    <div><p class="rot entra">Carta de serviços</p><h2 class="h2 entra" style="margin-top:18px">Escolha o seu <span class="ouro it">cuidado</span>.</h2></div>
+    <a class="btn vazado entra" href="https://wa.me/5561999654477?text=Ol%C3%A1%2C%20J%C3%A9ssica!%20Quero%20saber%20os%20valores%20dos%20servi%C3%A7os%20%E2%9C%A8" target="_blank" rel="noopener">Pedir valores</a>
+  </div>
+  <div class="grupos">
+    <article class="grupo entra">
+      <svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M24 6c5 0 8 5 8 13v15a8 8 0 0 1-16 0V19c0-8 3-13 8-13Z"/><path d="M19 15c1.5-3 3-4 5-4" opacity=".6"/></svg>
+      <h3>Unhas em gel</h3><p class="tag">Alongamento e reforço</p>
+      <div class="serv"><b>Alongamento em gel</b><span class="pont"></span><span class="v">consultar</span><small>Comprimento e formato do seu jeito.</small></div>
+      <div class="serv"><b>Manutenção</b><span class="pont"></span><span class="v">consultar</span><small>Pra manter o alongamento sempre lindo.</small></div>
+      <div class="serv"><b>Banho de gel</b><span class="pont"></span><span class="v">consultar</span><small>Reforço na unha natural.</small></div>
+    </article>
+    <article class="grupo entra" style="transition-delay:.12s">
+      <svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M18 8h12v6l3 4v22a3 3 0 0 1-3 3H18a3 3 0 0 1-3-3V18l3-4Z"/><path d="M18 14h12M15 24h18"/></svg>
+      <h3>Mãos</h3><p class="tag">Esmaltação e cuidado</p>
+      <div class="serv"><b>Esmaltação em gel</b><span class="pont"></span><span class="v">consultar</span><small>Brilho que dura muito mais.</small></div>
+      <div class="serv"><b>Manicure tradicional</b><span class="pont"></span><span class="v">consultar</span><small>Cutícula, lixa e esmalte comum.</small></div>
+      <div class="serv"><b>Nail art</b><span class="pont"></span><span class="v">consultar</span><small>Francesinha, detalhes e decoração.</small></div>
+    </article>
+    <article class="grupo entra" style="transition-delay:.24s">
+      <svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M16 40c-4 0-6-3-6-6 0-6 4-9 6-16s2-12 8-12 7 6 7 12-1 9 2 14 2 8-3 8Z"/><circle cx="30" cy="9" r="1.6"/><circle cx="35" cy="12" r="1.4"/></svg>
+      <h3>Pés</h3><p class="tag">Conforto e acabamento</p>
+      <div class="serv"><b>Pedicure</b><span class="pont"></span><span class="v">consultar</span><small>Cuidado completo dos pés.</small></div>
+      <div class="serv"><b>Esmaltação em gel nos pés</b><span class="pont"></span><span class="v">consultar</span><small>Pés impecáveis por mais tempo.</small></div>
+      <div class="serv"><b>Pé e mão</b><span class="pont"></span><span class="v">consultar</span><small>O combo completo.</small></div>
+    </article>
+  </div>
+  <p class="nota entra">Serviços e valores de exemplo. Os oficiais entram aqui depois.</p>
+</div></section>
+
+<!-- formatos e tons -->
+<section class="formatos" id="formatos"><div class="box">
+  <div class="cab"><p class="rot entra">Experimente</p><h2 class="h2 entra" style="margin-top:18px">Qual é o <span class="ouro it">seu formato</span>?</h2></div>
+  <div class="vitrine entra" id="vitrine"></div>
+  <div class="tons entra" id="tons"><span>Escolha o tom</span></div>
+  <p class="tom-nome entra" id="tomNome">Nude</p>
+</div></section>
+
+<!-- faixa cinema -->
+<div class="cinema"><div class="fundo" id="cinFundo"></div>
+  <h2 class="entra">Detalhe é <span class="ouro it">tudo</span>.</h2>
+  <p class="entra">Liberty Mall · Asa Norte</p>
+</div>
+
+<!-- experiência -->
+<section id="experiencia"><div class="box">
+  <p class="rot entra">A experiência</p>
+  <h2 class="h2 entra" style="margin-top:18px">Simples, do agendamento <span class="ouro it">ao brilho</span>.</h2>
+  <div class="passos">
+    <div class="passo entra"><span class="n">01</span><h3>Agende</h3><p>Chame no WhatsApp e escolha o melhor horário pra você.</p></div>
+    <div class="passo entra" style="transition-delay:.12s"><span class="n">02</span><h3>Escolha</h3><p>Formato, comprimento e cor, conversando com calma.</p></div>
+    <div class="passo entra" style="transition-delay:.24s"><span class="n">03</span><h3>Saia brilhando</h3><p>Unhas impecáveis e aquele momento só seu.</p></div>
+  </div>
+</div></section>
+
+<!-- onde -->
+<section class="onde-sec" id="onde"><div class="box">
+  <div class="mapa entra">
+    <svg viewBox="0 0 400 400" fill="none" stroke="rgba(184,145,63,.35)" stroke-width="1"><path d="M-20 140 C80 120 160 170 420 130"/><path d="M-20 250 C120 230 240 280 420 240"/><path d="M120 -20 C140 120 110 260 150 420"/><path d="M270 -20 C250 130 290 250 260 420"/><path d="M-20 60 L420 330" stroke-dasharray="4 6"/><circle cx="200" cy="184" r="90" stroke-dasharray="2 5"/></svg>
+    <span class="onda"></span>
+    <svg class="pino" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22s-7-6.4-7-12a7 7 0 0 1 14 0c0 5.6-7 12-7 12Zm0-9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/></svg>
+  </div>
+  <div>
+    <p class="rot entra">Onde estamos</p>
+    <h2 class="h2 entra" style="margin-top:18px">No <span class="ouro it">Liberty Mall</span>.</h2>
+    <div class="info">
+      <div class="entra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span><b>Liberty Mall · Asa Norte</b>Brasília, DF</span></div>
+      <div class="entra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b>Com hora marcada</b>Horários pelo WhatsApp</span></div>
+      <div class="entra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span><b>(61) 99965-4477</b>WhatsApp</span></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- final -->
+<section class="final"><div class="box">
+  <p class="rot entra">Seu horário te espera</p>
+  <p class="assin entra">Jéssica Saraiva</p>
+  <h2 class="entra">Vamos deixar suas unhas <span class="ouro it">impecáveis</span>?</h2>
+  <p class="entra">Chama no WhatsApp, escolhe o horário e deixa o resto comigo.</p>
+  <a class="btn entra" href="https://wa.me/5561999654477?text=Ol%C3%A1%2C%20J%C3%A9ssica!%20Quero%20agendar%20um%20hor%C3%A1rio%20%F0%9F%92%85" target="_blank" rel="noopener">Agendar pelo WhatsApp</a>
+</div></section>
+<footer><div class="box"><span>© 2026 Jéssica Saraiva · Nail Design · Liberty Mall, Asa Norte</span><span>Feito pela Start</span></div></footer>
+
+<a class="wa" href="https://wa.me/5561999654477?text=Ol%C3%A1%2C%20J%C3%A9ssica!%20Quero%20agendar%20um%20hor%C3%A1rio%20%F0%9F%92%85" target="_blank" rel="noopener" aria-label="Falar no WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.4-.3Z"/></svg></a>
+<div class="previa">Prévia · <b>Start</b></div>
+
+<script>
+(() => {
+  /* ---------- unhas em SVG (formatos) ---------- */
+  const FORMAS = {
+    amendoado: 'M30 4C44 4 54 30 54 70v44a8 8 0 0 1-8 8H14a8 8 0 0 1-8-8V70C6 30 16 4 30 4Z',
+    quadrado:  'M10 10h40a4 4 0 0 1 4 4v100a8 8 0 0 1-8 8H14a8 8 0 0 1-8-8V14a4 4 0 0 1 4-4Z',
+    bailarina: 'M16 4h28l10 66v44a8 8 0 0 1-8 8H14a8 8 0 0 1-8-8V70Z',
+    stiletto:  'M30 0C36 0 54 40 54 74v40a8 8 0 0 1-8 8H14a8 8 0 0 1-8-8V74C6 40 24 0 30 0Z',
+    redondo:   'M30 14c14 0 24 10 24 26v74a8 8 0 0 1-8 8H14a8 8 0 0 1-8-8V40c0-16 10-26 24-26Z',
+  };
+  const NOMES = { amendoado: ['Amendoado', 'delicado'], quadrado: ['Quadrado', 'clássico'], bailarina: ['Bailarina', 'moderno'], stiletto: ['Stiletto', 'ousado'], redondo: ['Redondo', 'natural'] };
+  const TONS = [['Nude', '#D8B5A0'], ['Rosé', '#E3A6A8'], ['Champagne', '#E8CFA6'], ['Vermelho clássico', '#9E1B2B'], ['Café', '#6B4433'], ['Francesinha', 'franc']];
+  let tom = TONS[0];
+  const pintura = (id, t) => t[1] === 'franc'
+    ? `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFDF9"/><stop offset=".28" stop-color="#FFFDF9"/><stop offset=".3" stop-color="#F1D9CC"/><stop offset="1" stop-color="#EBCDBE"/></linearGradient>`
+    : `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${t[1]}" stop-opacity=".85"/><stop offset=".5" stop-color="${t[1]}"/><stop offset="1" stop-color="${t[1]}" stop-opacity=".9"/></linearGradient>`;
+  let n = 0;
+  const unha = (forma, t) => { const id = 'u' + (n++); return `<svg viewBox="0 0 60 126"><defs>${pintura(id, t)}<linearGradient id="${id}l" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="${id}c"><path d="${FORMAS[forma]}"/></clipPath></defs><path class="base" d="${FORMAS[forma]}" fill="url(#${id})" stroke="rgba(184,145,63,.55)" stroke-width=".8"/><g clip-path="url(#${id}c)"><rect class="luz" x="14" y="16" width="9" height="70" rx="4.5" fill="url(#${id}l)"/></g></svg>`; };
+
+  /* leque do hero */
+  const leque = document.getElementById('leque'), angs = [-34, -17, 0, 17, 34], formasLeque = ['amendoado', 'bailarina', 'amendoado', 'stiletto', 'amendoado'];
+  const pintaLeque = () => { leque.innerHTML = angs.map((a, i) => `<div class="unha-w" data-a="${a}" style="transform:rotate(0deg) translateY(30px)">${unha(formasLeque[i], tom)}</div>`).join(''); };
+  pintaLeque();
+  const abreLeque = () => leque.querySelectorAll('.unha-w').forEach((w, i) => setTimeout(() => { w.style.transform = `rotate(${w.dataset.a}deg) translateY(-${i === 2 ? 26 : 10}px)`; }, 120 * i));
+
+  /* vitrine de formatos */
+  const vit = document.getElementById('vitrine');
+  const pintaVitrine = () => { vit.innerHTML = Object.keys(FORMAS).map((f, i) => `<div class="fmt${i === 0 ? ' on' : ''}" data-f="${f}"><div class="pedestal">${unha(f, tom)}</div><b>${NOMES[f][0]}</b><small>${NOMES[f][1]}</small></div>`).join(''); };
+  pintaVitrine();
+  vit.addEventListener('click', e => { const f = e.target.closest('.fmt'); if (!f) return; vit.querySelectorAll('.fmt').forEach(x => x.classList.toggle('on', x === f)); formasLeque[2] = f.dataset.f; pintaLeque(); abreLeque(); });
+  const tons = document.getElementById('tons');
+  tons.insertAdjacentHTML('beforeend', TONS.map((t, i) => `<button type="button" class="tom${i === 0 ? ' on' : ''}" data-i="${i}" aria-label="${t[0]}" style="background:${t[1] === 'franc' ? 'linear-gradient(180deg,#FFFDF9 0 35%,#EBCDBE 35%)' : t[1]}"></button>`).join(''));
+  tons.addEventListener('click', e => { const b = e.target.closest('.tom'); if (!b) return; tom = TONS[+b.dataset.i]; tons.querySelectorAll('.tom').forEach(x => x.classList.toggle('on', x === b)); document.getElementById('tomNome').textContent = tom[0]; const sel = vit.querySelector('.fmt.on')?.dataset.f; pintaVitrine(); if (sel) vit.querySelectorAll('.fmt').forEach(x => x.classList.toggle('on', x.dataset.f === sel)); pintaLeque(); abreLeque(); });
+
+  /* título que sobe */
+  const h1 = document.getElementById('h1');
+  const palavras = [['Unhas'], ['que'], ['falam'], ['por', 1], ['você.', 1]];
+  h1.innerHTML = palavras.map((w, i) => `<span class="p"><span style="transition-delay:${(i * .09).toFixed(2)}s"${w[1] ? ' class="ouro it"' : ''}>${w[0]}</span></span>`).join(' ');
+
+  /* abertura de cinema */
+  const nome = 'Jéssica Saraiva';
+  document.getElementById('introNome').innerHTML = [...nome].map((c, i) => c === ' ' ? ' ' : `<span style="animation-delay:${(.5 + i * .06).toFixed(2)}s">${c}</span>`).join('');
+  const intro = document.getElementById('intro'), hero = document.getElementById('hero');
+  const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mostra = () => { hero.classList.add('on'); hero.querySelectorAll('.entra').forEach((e, i) => setTimeout(() => e.classList.add('on'), 300 + i * 160)); setTimeout(abreLeque, 700); };
+  let viu = null; try { viu = sessionStorage.getItem('js-intro'); } catch {}
+  const abrir = () => { if (intro.classList.contains('abre')) return; intro.classList.add('abre'); document.body.classList.remove('travado'); try { sessionStorage.setItem('js-intro', '1'); } catch {} setTimeout(mostra, 500); setTimeout(() => intro.remove(), 1800); };
+  if (reduz || viu || location.search.includes('sem-intro')) { intro.remove(); document.body.classList.remove('travado'); mostra(); }
+  else { intro.addEventListener('click', abrir); setTimeout(abrir, 3600); }
+
+  /* entrar ao rolar */
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { threshold: .12 });
+  document.querySelectorAll('.entra').forEach(el => { if (!el.closest('.hero')) io.observe(el); });
+
+  /* manifesto, parallax, topo */
+  const g = document.getElementById('grande');
+  g.innerHTML = g.textContent.split(/\s+/).map(w => `<span>${w}</span>`).join(' ');
+  const spans = [...g.querySelectorAll('span')], topo = document.getElementById('topo'), arte = document.getElementById('arte'), cin = document.getElementById('cinFundo');
+  let pend = false;
+  const quadro = () => {
+    pend = false; const h = innerHeight;
+    topo.classList.toggle('cheio', scrollY > 60);
+    const r = g.getBoundingClientRect(), k = Math.round(Math.min(1, Math.max(0, (h * .82 - r.top) / (r.height + h * .3))) * spans.length);
+    spans.forEach((s, i) => s.classList.toggle('acesa', i < k));
+    if (scrollY < h) arte.style.transform = `translateY(${scrollY * .12}px)`;
+    const c = cin.parentNode.getBoundingClientRect(); if (c.bottom > 0 && c.top < h) cin.style.transform = `translateY(${(c.top + c.height / 2 - h / 2) * -.15}px)`;
+  };
+  addEventListener('scroll', () => { if (!pend) { pend = true; requestAnimationFrame(quadro); } }, { passive: true }); quadro();
+
+  /* poeira dourada */
+  if (!reduz) {
+    const cv = document.getElementById('poeira'), cx = cv.getContext('2d'); let W, H; const P = [];
+    const tam = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; }; tam(); addEventListener('resize', tam);
+    for (let i = 0; i < 42; i++) P.push({ x: Math.random(), y: Math.random(), r: .6 + Math.random() * 1.8, v: .00012 + Math.random() * .0004, f: Math.random() * 6.28 });
+    const passo = t => { cx.clearRect(0, 0, W, H); for (const p of P) { p.y -= p.v; if (p.y < -.02) { p.y = 1.02; p.x = Math.random(); } const a = .25 + .35 * Math.sin(t / 900 + p.f); cx.beginPath(); cx.arc(p.x * W + Math.sin(t / 2000 + p.f) * 12, p.y * H, p.r, 0, 6.28); cx.fillStyle = `rgba(201,161,78,${a})`; cx.fill(); } requestAnimationFrame(passo); };
+    requestAnimationFrame(passo);
+  }
+})();
+</script>
+</body>
+</html>
